@@ -194,6 +194,15 @@ b, strong{ font-weight:400; }
 .voices-row iframe.is-on{ opacity:1; transition:opacity 500ms ease; }
 .voices-row.is-leaving iframe{ opacity:0; box-shadow:none; transition:opacity 900ms ease; pointer-events:none; }
 .voices-row iframe.is-speaking{ z-index:2; box-shadow:0 0 0 3px var(--phos); }
+.voices-row.is-solo iframe{ opacity:.01; }                          /* waiting at its line, under the one who is speaking */
+.voices-row.is-solo iframe.is-on{ opacity:1; transition:opacity 220ms ease; }
+.voices-row.is-solo iframe.is-speaking{ box-shadow:none; }
+.voices-said{ position:absolute; left:16px; right:16px; z-index:3; max-width:18em; margin:0 auto; text-align:center; white-space:normal; color:var(--phos); }
+.voices-said.is-new{ animation:said 260ms ease both; }
+@keyframes said{ from{ opacity:0; transform:translateY(6px); } }
+.voices-chorus{ position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden; padding:0 16px; text-align:center; font-size:var(--fs-body); line-height:1.25; white-space:normal; color:var(--phos); opacity:1; }
+.voices-chorus > span{ padding:4px 0; animation:said 260ms ease both; }
+.voices.is-clearing .voices-chorus{ opacity:0; transition:opacity 900ms ease; }
 .voices.is-playing .voices-stop{ visibility:visible; }
 .voices.is-playing .voices-play, .voices.is-playing .voices-name{ opacity:0; visibility:hidden; transition:none; }
 .voices + .note{ margin-top:var(--s4); }
@@ -289,7 +298,7 @@ b, strong{ font-weight:400; }
   .site-head .grid{ grid-template-columns:1fr auto; row-gap:0; padding-top:var(--s2); padding-bottom:var(--s3); }
   .chat{ height:480px; padding:0 var(--s4) var(--s4); }
   .turn{ grid-template-columns:1fr; gap:2px; }
-  .voices .plate, .story .plate{ --ar:4/5; }
+  .voices .plate{ --ar:7/10; } .story .plate{ --ar:4/5; }
   .story-line{ top:64%; left:16px; right:16px; } .story-dial{ top:56%; left:4%; width:46%; } .story-dial + .story-dial{ left:50%; }
   .faq{ grid-template-columns:1fr; }
   .duo{ grid-template-columns:1fr; }
@@ -349,18 +358,23 @@ b, strong{ font-weight:400; }
            right, everyone after takes over the place of the person five before them, once that person has had their say. data-cuts is the
            edit: whose sound is up, from which second to which. data-overlap is who piles in over the last voice, and
            from which second. data-rest is where a muted clip idles, to keep swearing out of its captions.
-           To drop someone, delete their link and their cuts. -->
+           To drop someone, delete their link and their cuts.
+           data-line is what they say, word for word from TikTok's own captions. Phones show it under the face.
+           iPhones and iPads pause any video a page unmutes by itself, so there the clips stay silent, one at a
+           time, and the lines and the music carry it. ?quiet in the address shows that version anywhere. -->
       <figure class="c-full">
         <div class="screen voices" data-cuts="@ethanerron 0 4.1, @iamjasongibson 71.3 74.5, @chloevanberkel 4.7 8, @lani_527 11.6 14.8, @kaelynsmind 54.2 56.7, @callmedrwalker 24 26.2, @sierranicoleofficial 222.7 224.8, @_fxn04 11 12.7, @sagecadence_ 27.15 29, @perezbrenna 0 1.5, @professorcasey 32.5 33.8, @drshifalisingh 0 1.3"
              data-overlap="@sagecadence_ 29, @perezbrenna 19.8, @_fxn04 4.7, @professorcasey 50.3">
           <div class="screen-bar label"><span class="voices-status" role="status"></span><button type="button" class="voices-stop">Stop</button></div>
           <canvas id="voices-plate" class="plate" data-plate="voices" data-rings="always" aria-hidden="true"></canvas>
+          <p class="voices-said h2"></p>
+          <div class="voices-chorus h2" aria-hidden="true"></div>
           <p class="voices-line display">It’s time we learn again.</p>
           <p class="voices-name h2">Hoot Research</p>
           <div class="voices-row" hidden></div>
           <button type="button" class="btn voices-play">Play</button>
         </div>
-        <figcaption class="note">Public TikToks by <a href="https://www.tiktok.com/@iamjasongibson/video/7664639999479958797" data-clip="7664639999479958797" data-rest="44" target="_blank" rel="noopener">@iamjasongibson</a>, <a href="https://www.tiktok.com/@chloevanberkel/video/7450662148885253407" data-clip="7450662148885253407" target="_blank" rel="noopener">@chloevanberkel</a>, <a href="https://www.tiktok.com/@ethanerron/video/7496681651389336863" data-clip="7496681651389336863" target="_blank" rel="noopener">@ethanerron</a>, <a href="https://www.tiktok.com/@lani_527/video/7527062614703131935" data-clip="7527062614703131935" data-rest="8.2" target="_blank" rel="noopener">@lani_527</a>, <a href="https://www.tiktok.com/@kaelynsmind/video/7503690172777696542" data-clip="7503690172777696542" target="_blank" rel="noopener">@kaelynsmind</a>, <a href="https://www.tiktok.com/@sierranicoleofficial/video/7662098729515699469" data-clip="7662098729515699469" data-rest="24" target="_blank" rel="noopener">@sierranicoleofficial</a>, <a href="https://www.tiktok.com/@callmedrwalker/video/7678477170460609805" data-clip="7678477170460609805" target="_blank" rel="noopener">@callmedrwalker</a>, <a href="https://www.tiktok.com/@_fxn04/video/7674571482420284694" data-clip="7674571482420284694" target="_blank" rel="noopener">@_fxn04</a>, <a href="https://www.tiktok.com/@sagecadence_/video/7708478434946649375" data-clip="7708478434946649375" target="_blank" rel="noopener">@sagecadence_</a>, <a href="https://www.tiktok.com/@perezbrenna/video/7538131951518059789" data-clip="7538131951518059789" target="_blank" rel="noopener">@perezbrenna</a>, <a href="https://www.tiktok.com/@drshifalisingh/video/7708174153571994894" data-clip="7708174153571994894" target="_blank" rel="noopener">@drshifalisingh</a> and <a href="https://www.tiktok.com/@professorcasey/video/7720446300486896926" data-clip="7720446300486896926" data-rest="9.4" target="_blank" rel="noopener">@professorcasey</a>. They show the problem we work on. The creators are not affiliated with Hoot Research and do not necessarily endorse it.</figcaption>
+        <figcaption class="note">Public TikToks by <a href="https://www.tiktok.com/@iamjasongibson/video/7664639999479958797" data-clip="7664639999479958797" data-line="32 out of 35 students failed a portion of their midterm." data-rest="44" target="_blank" rel="noopener">@iamjasongibson</a>, <a href="https://www.tiktok.com/@chloevanberkel/video/7450662148885253407" data-clip="7450662148885253407" data-line="I am genuinely scared for our future." target="_blank" rel="noopener">@chloevanberkel</a>, <a href="https://www.tiktok.com/@ethanerron/video/7496681651389336863" data-clip="7496681651389336863" data-line="ChatGPT has ruined the brains of so many people at my college." target="_blank" rel="noopener">@ethanerron</a>, <a href="https://www.tiktok.com/@lani_527/video/7527062614703131935" data-clip="7527062614703131935" data-line="These degrees require you to critically think." data-rest="8.2" target="_blank" rel="noopener">@lani_527</a>, <a href="https://www.tiktok.com/@kaelynsmind/video/7503690172777696542" data-clip="7503690172777696542" data-line="Using it as a replacement for human thinking." target="_blank" rel="noopener">@kaelynsmind</a>, <a href="https://www.tiktok.com/@sierranicoleofficial/video/7662098729515699469" data-clip="7662098729515699469" data-line="We’re not thinking on our own anymore." data-rest="24" target="_blank" rel="noopener">@sierranicoleofficial</a>, <a href="https://www.tiktok.com/@callmedrwalker/video/7678477170460609805" data-clip="7678477170460609805" data-line="You’re outsourcing the thinking." target="_blank" rel="noopener">@callmedrwalker</a>, <a href="https://www.tiktok.com/@_fxn04/video/7674571482420284694" data-clip="7674571482420284694" data-line="Who still don’t know what a for loop is." target="_blank" rel="noopener">@_fxn04</a>, <a href="https://www.tiktok.com/@sagecadence_/video/7708478434946649375" data-clip="7708478434946649375" data-line="Your mind is deteriorating." target="_blank" rel="noopener">@sagecadence_</a>, <a href="https://www.tiktok.com/@perezbrenna/video/7538131951518059789" data-clip="7538131951518059789" data-line="AI is making us dumber." target="_blank" rel="noopener">@perezbrenna</a>, <a href="https://www.tiktok.com/@drshifalisingh/video/7708174153571994894" data-clip="7708174153571994894" data-line="Don’t stop thinking." target="_blank" rel="noopener">@drshifalisingh</a> and <a href="https://www.tiktok.com/@professorcasey/video/7720446300486896926" data-clip="7720446300486896926" data-line="You will not learn the things." data-rest="9.4" target="_blank" rel="noopener">@professorcasey</a>. They show the problem we work on. The creators are not affiliated with Hoot Research and do not necessarily endorse it.</figcaption>
       </figure>
     </div>
   </section>
@@ -767,13 +781,13 @@ b, strong{ font-weight:400; }
       OWL.setup(p);
       var o = p.s; o.R *= .8; o.r0 = o.R * .42; o.r1 = o.R * .92; o.fitH = o.R * 1.12; o.cy = p.H * .42;   /* room for the name */
       var gap = 5, fw = Math.min((p.W - gap * 6) / 5, p.H * .84 * 9 / 16);
-      p.strip = fw * PX < 190;                 /* narrower than this and a TikTok is unreadable */
-      if (p.strip) fw = Math.min(p.H * .8 * 9 / 16, p.W * .8);
+      p.strip = QUIET || fw * PX < 190;                 /* narrower than this and a TikTok is unreadable */
+      if (p.strip) fw = Math.min(p.H * .68 * 9 / 16, p.W * .8);
       var fh = fw * 16 / 9;
       p.n = p.strip ? 3 : 5;
       p.hop = p.n % 5 ? 5 : 4;                 /* shares no factor with n, so every clip gets a turn */
       p.fw = fw; p.fh = fh; p.step = fw + gap;
-      p.fx = (p.W - (p.n * p.step - gap)) / 2; p.fy = (p.H - fh) / 2;
+      p.fx = (p.W - (p.n * p.step - gap)) / 2; p.fy = p.strip && p.hold ? 2 : (p.H - fh) / 2;      /* while it plays, what they say goes under the face */
       p.lim = p.H - 40;                        /* rows kept clear at the bottom, for the name and the button */
       p.talk = 3600 / p.n; p.end = 7200;      /* the crowd goes round twice, then folds */
     },
@@ -781,7 +795,7 @@ b, strong{ font-weight:400; }
       OWL.tick(p, t);
       if (p.began == null) p.began = t;
       var u = t - p.began;
-      p.who = RM || p.hold || u > p.end ? -1 : Math.floor(u / p.talk) % p.n;
+      p.who = p.hold && p.solo ? 1 : RM || p.hold || u > p.end ? -1 : Math.floor(u / p.talk) % p.n;
       p.say = (u % p.talk) / p.talk;
       if (!p.hold && u < p.end - 500) p.bare = false;
       var f = RM ? 1 : p.hold ? 0 : clamp((u - p.end) / (p.foldMs || 2600));   /* hold: a TikTok is playing over the crowd */
@@ -821,6 +835,8 @@ b, strong{ font-weight:400; }
 
   var SPECS = { voices: VOICES, owl: OWL, story: STORY, cells: CELLS, mix: MIX, horizon: HORIZON };
 
+  /* Browsers on iPhone and iPad pause a video the moment a page unmutes it. Any other browser that turns out to do the same sets this too. */
+  var QUIET = /[?&]quiet\b/.test(location.search) || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function size(p) {
     var r = p.cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
@@ -970,7 +986,7 @@ b, strong{ font-weight:400; }
     if (!box) return;
     var TT = "https://www.tiktok.com", LEAD = 1.5;
     var q = function (c) { return box.querySelector(c); };
-    var play = q(".voices-play"), stop = q(".voices-stop"), row = q(".voices-row"), status = q(".voices-status");
+    var play = q(".voices-play"), stop = q(".voices-stop"), row = q(".voices-row"), status = q(".voices-status"), said = q(".voices-said"), chorus = q(".voices-chorus");
     var links = [].slice.call(box.parentNode.querySelectorAll("[data-clip]")), idle = status.textContent;
     var cuts = box.getAttribute("data-cuts").split(",").map(function (c) {
       c = c.trim().split(/\s+/);
@@ -992,7 +1008,7 @@ b, strong{ font-weight:400; }
     function load(i) {
       var t = tiles[i], f = document.createElement("iframe"), a = links[i];
       f.title = "TikTok by " + a.textContent; f.allow = "autoplay; fullscreen; encrypted-media";
-      f.src = TT + "/player/v1/" + a.getAttribute("data-clip") + "?autoplay=1&rel=0";
+      f.src = TT + "/player/v1/" + a.getAttribute("data-clip") + "?autoplay=1&rel=0" + (QUIET ? "&progress_bar=0&play_button=0&timestamp=0" : "");
       t.el = f; row.appendChild(f); place();
     }
     function drop(t) { t.live = false; if (t.el) t.el.remove(); t.el = null; }
@@ -1018,6 +1034,7 @@ b, strong{ font-weight:400; }
     function place() {                          /* each player sits on its drawn slot; on a narrow screen they share the middle one, the speaker on top (players off the edge never start) */
       var p = plate.__plate, k = plate.clientWidth / p.W;
       row.style.top = plate.offsetTop + "px"; row.style.height = plate.clientHeight + "px";
+      said.style.top = plate.offsetTop + (p.fy + p.fh) * k + 16 + "px";
       tiles.forEach(function (t, i) {
         if (!t.el) return;
         var s = t.el.style;
@@ -1027,9 +1044,9 @@ b, strong{ font-weight:400; }
     }
     function reset(note) {
       hush(); on = piling = false; cut = -1; tiles = [];
-      row.textContent = ""; row.hidden = true; row.classList.remove("is-leaving");
+      row.textContent = said.textContent = chorus.textContent = ""; row.hidden = true; row.classList.remove("is-leaving", "is-solo");
       box.classList.remove("is-playing", "is-clearing", "is-quiet", "is-line"); status.textContent = note || idle;
-      var p = plate.__plate; p.hold = p.covered = false; p.dirty = true;
+      var p = plate.__plate; p.hold = p.covered = p.solo = false; p.fy = (p.H - p.fh) / 2; p.dirty = true;
       return p;
     }
     function foldNow(p, ms) { p.foldMs = ms; p.began = performance.now() - (p.t0 || 0) - p.end; }
@@ -1039,7 +1056,7 @@ b, strong{ font-weight:400; }
       if (fold) { foldNow(p, 2600); play.textContent = note ? "Try again" : "Play again"; play.focus({ preventScroll: true }); }
     }
     function overlap() {                        /* everyone at once */
-      piling = true; status.textContent = "";
+      piling = true; status.textContent = said.textContent = "";
       sound("swell", PILE);
       pile.concat(tiles.map(function (t, i) { return { i: i }; })).forEach(function (c, k, all) {      /* the named ones first, then anyone else on screen */
         if (all.findIndex(function (o) { return o.i === c.i; }) !== k) return;
@@ -1064,6 +1081,41 @@ b, strong{ font-weight:400; }
         later("quiet", closeSound, 11000);
       }, LINE);
     }
+    function speak(c) {                         /* the line itself, under the face */
+      said.textContent = "“" + links[c.i].getAttribute("data-line") + "”";
+      said.classList.remove("is-new"); void said.offsetWidth; said.classList.add("is-new");
+    }
+
+    /* The quiet version: one silent clip at a time. The ones due in the next few seconds wait underneath, paused at their lines, so nothing
+       has to load or seek at the cut. A clip that will not play leaves the drawn figure in its place. */
+    var began = 0, AHEAD = 7, plays = false, retry = false;
+    function solo(n) {
+      if (n >= cuts.length) return pileUp();
+      var c = cuts[n], t = tiles[c.i], was = cut < 0 ? null : tiles[cuts[cut].i];
+      for (var m = n, secs = 0; m <= n + 4 && m < cuts.length && secs < AHEAD; secs += cuts[m].to - cuts[m].from, m++) if (!tiles[cuts[m].i].el && !tiles[cuts[m].i].dead) load(cuts[m].i);
+      if (!t.live && !t.dead && Date.now() - began < (cut < 0 ? 6000 : plays ? 1200 : 0)) { later("cut", function () { solo(n); }, 80); return; }      /* a moment's grace: never one person's words under another's face */
+      cut = n; began = Date.now() + (c.to - c.from) * 1000;
+      if (was && was !== t) { was.el && was.el.classList.remove("is-speaking"); later("drop" + n, function () { drop(was); }, t.live ? 400 : 0); }
+      if (t.live) show(t);
+      status.textContent = links[c.i].textContent; speak(c);
+      sound("cut", n / Math.max(1, cuts.length - 1), c.to - c.from);
+      later("cut", function () { solo(n + 1); }, (c.to - c.from) * 1000);
+    }
+    function show(t) { t.parked = false; tell(t, "play"); t.el.style.zIndex = 4 + cut; t.el.classList.add("is-on", "is-speaking"); }
+    function heard(t, type, v) {                /* what the silent players report back */
+      var i = tiles.indexOf(t), c = cuts.filter(function (x) { return x.i === i; })[0], mine = cut >= 0 && cuts[cut].i === i;
+      if (type === "onPlayerError") { t.dead = true; drop(t); }
+      else if (type === "onStateChange" && v === 1 && !t.live) { t.live = plays = true; if (c.from > .5) tell(t, "seekTo", c.from); if (mine && !piling) show(t); }      /* late is better than never */
+      else if (type === "onCurrentTime" && v && t.live && !mine && !t.parked && v.currentTime >= c.from - .1 && v.currentTime < c.from + 3) { t.parked = true; tell(t, "pause"); }
+    }
+    function pileUp() {                         /* no voices to overlap, so the lines crowd the screen instead */
+      piling = true; status.textContent = said.textContent = ""; plate.__plate.covered = true; tiles.forEach(drop);
+      sound("swell", PILE);
+      cuts.forEach(function (c, k) {
+        later("pile" + k, function () { var e = document.createElement("span"); e.textContent = links[c.i].getAttribute("data-line"); chorus.appendChild(e); }, k * PILE * 850 / cuts.length);
+      });
+      later("cut", clarity, PILE * 1000);
+    }
     function usable(n) { while (n < cuts.length && !tiles[cuts[n].i].live) n++; return n; }
     function lap(n) { return n < 4 || n > cuts.length - 2 ? 0 : .1 + .2 * (n - 4) / Math.max(1, cuts.length - 6); }      /* from the fifth line on, the next voice comes in before this one is out, a little more each time */
     function go(n) {
@@ -1079,7 +1131,7 @@ b, strong{ font-weight:400; }
       t.due = 0; t.loud = Date.now();
       tell(t, "unMute"); tell(t, "play");
       t.el.classList.add("is-speaking");
-      status.textContent = links[c.i].textContent;
+      status.textContent = links[c.i].textContent; if (plate.__plate.strip) speak(c);
       sound("cut", n / Math.max(1, cuts.length - 1), c.to - c.from);
       if (usable(n + 1) >= cuts.length) pile.forEach(function (o, k) {      /* last cut: run the others up to where they pile in */
         var x = tiles[o.i];
@@ -1102,6 +1154,7 @@ b, strong{ font-weight:400; }
       if (e.origin !== TT || !on || !e.data || !e.data["x-tiktok-player"]) return;
       var t = tiles.filter(function (x) { return x.el && x.el.contentWindow === e.source; })[0];
       if (!t) return;
+      if (QUIET) { heard(t, e.data.type, e.data.value); return; }
       var type = e.data.type, v = e.data.value, c = cuts[cut], mine = c && tiles[c.i] === t;
       if (type === "onPlayerError" && !(v && v.errorCode === 3002)) {
         var next = tiles.indexOf(t) + ROW;
@@ -1118,7 +1171,8 @@ b, strong{ font-weight:400; }
         }
         else if (v === 0 && !mine) { tell(t, "seekTo", t.rest || 0); tell(t, "play"); }         /* keep the others moving */
         else if (v === 2 && (mine || piling)) {
-          if (Date.now() - t.loud < 700) { tell(t, "mute"); tell(t, "play"); }        /* the browser refused sound: carry on without it */
+          if (Date.now() - t.loud < 700 && !cut) { QUIET = retry = true; reset(); plate.__plate.W = 0; size(plate.__plate); play.click(); return; }      /* no sound allowed here: start over in the quiet version */
+          else if (Date.now() - t.loud < 700) { tell(t, "mute"); tell(t, "play"); }        /* the browser refused sound: carry on without it */
           else if (!piling) clearTimeout(timers.cut);                                              /* the viewer paused: wait */
         }
       } else if (type === "onCurrentTime" && v) {
@@ -1127,14 +1181,17 @@ b, strong{ font-weight:400; }
       if (cut < 0 && tiles.slice(0, ROW).every(function (x) { return x.done; })) begin();
     });
     play.addEventListener("click", function () {
-      var p = plate.__plate; p.hold = true; p.dirty = true; on = true; cut = -1; piling = false; hush(); openSound();
+      var p = plate.__plate; p.hold = true; p.dirty = true; on = true; cut = -1; piling = false; hush(); if (!retry) openSound(); retry = false;      /* on a retry the music is already going, and only a tap may start it */
+      p.solo = QUIET; p.fy = p.strip ? 2 : (p.H - p.fh) / 2; row.classList.toggle("is-solo", QUIET);
       box.classList.remove("is-folded", "is-clearing"); box.classList.add("is-playing"); p.bare = false; row.hidden = false; status.textContent = "Loading";
       tiles = links.map(function (a) {
         var r = a.getAttribute("data-rest");
         return { el: null, live: false, done: false, loud: 0, due: 0, rest: r == null ? null : +r };
       });
+      stop.focus({ preventScroll: true });
+      if (QUIET) { began = Date.now(); plays = false; solo(0); return; }
       for (var i = 0; i < Math.min(ROW, links.length); i++) load(i);
-      place(); stop.focus({ preventScroll: true });
+      place();
       later("begin", begin, 7000);
     });
     stop.addEventListener("click", function () { end(true); });
