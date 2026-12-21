@@ -3,390 +3,1143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hoot: a research platform for AI in education</title>
+<title>Hoot Research</title>
 <script>document.documentElement.classList.add("js");</script>
-<meta name="description" content="An AI tutor you can take apart, on a platform built to run the study. For researchers, faculty and instructors studying AI in education.">
+<meta name="description" content="Hoot Research is one platform for institutions and researchers to ensure learning remains the priority, always.">
+<link rel="canonical" href="https://hootresearch.ai/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#ece3d2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hoot">
+<meta property="og:url" content="https://hootresearch.ai/">
+<meta property="og:title" content="Hoot Research">
+<meta property="og:description" content="Hoot Research is one platform for institutions and researchers to ensure learning remains the priority, always.">
+<meta property="og:image" content="https://hootresearch.ai/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&amp;display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#ece3d2; --bg-soft:#e4d9c3; --bg-panel:#fbf6ea;
-    --text:#1a1612; --muted:#5a4f40; --border:#c9bba1; --accent:#000000;
-    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  }
-  *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
-  a{ color:var(--text); text-decoration:none; }
-  a:hover{ color:var(--muted); }
-  ::selection{ background:#1a1612; color:#ece3d2; }
-  @keyframes fadein{ from{ opacity:0; } to{ opacity:1; } }
+/* =====================================================================
+   HOOT · TERMINAL ALMANAC
+   Cream paper for reading. Inset ink screens for every visual.
+   Two faces, one weight: Source Serif 4 (fixed text optical size) and
+   Inter, both at 400. Hierarchy comes from size, colour and space.
+   One 12-column grid, one spacing scale.
+   ===================================================================== */
+:root{
+  /* color */
+  --paper:#ece3d2;
+  --paper-hi:#f5efe3;
+  --ink:#16130f;
+  --ink-hi:#2a241d;
+  --text:#16130f;
+  --muted:#5a4f40;          /* 6.1:1 on paper */
+  --rule:rgba(22,19,15,.30);
+  --rule-soft:rgba(22,19,15,.14);
+  --field:#8a7b61;          /* input border, 3.3:1 */
+  --phos:#ecdfc4;           /* phosphor cream on ink */
+  --phos-dim:#ab9e85;       /* 7:1 on ink */
+  --phos-rule:rgba(236,223,196,.16);
 
-  /* mixed-weight display headings: base bold, spans opt back to normal */
-  h1, h2{ margin:0; }
-  .fwn{ font-weight:400; }
+  /* type: two faces, weight 400 only, five sizes and no others.
+     Serif: headlines and figures. Inter: everything you read, and the labels. */
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display:clamp(40px, 4.6vw, 64px);   /* page titles */
+  --fs-heading:clamp(28px, 2.6vw, 34px);   /* section titles, figures */
+  --fs-body:17px;                          /* every paragraph, list and question */
+  --fs-small:14px;                         /* notes, captions, text inside screens */
+  --fs-label:11px;                         /* uppercase: nav, buttons, screen chrome */
 
-  /* interactive pseudo-states (inline styles can't express these) */
-  .btn-solid{ background:#000; }
-  .btn-solid:hover{ background:var(--text); }
+  /* space (4-based) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
 
-  /* owl mascot layer — sits behind the reading column, never over solid chrome */
-  #hoot-owl{ position:fixed; left:0; top:0; width:80px; height:80px; z-index:-1; pointer-events:none; opacity:0; transition:opacity 500ms ease; will-change:transform; }
-  #hoot-owl img{ display:block; width:100%; height:100%; object-fit:contain; }
+  /* grid: 12 columns, one content width */
+  --page:1200px; --gutter:24px; --pad:40px;
 
-  /* sections are separated by a slight shift in background, not by rules.
-     The band is painted below the owl layer so the owl stays visible. */
-  body{ overflow-x:clip; }
-  .band{ position:relative; }
-  .band::before{ content:""; position:absolute; top:0; bottom:0; left:50%; width:100vw; transform:translateX(-50%); background:var(--bg-soft); z-index:-2; }
+  /* texture */
+  --grain-paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .086  0 0 0 0 .07  0 0 0 -1.6 1.02'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain-screen:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93  0 0 0 0 .87  0 0 0 0 .77  0 0 0 -1.9 1.05'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --scan:repeating-linear-gradient(to bottom, rgba(0,0,0,.30) 0 1px, transparent 1px 3px);
+  --vignette:radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+}
 
-  /* pages: one file, one view shown at a time (hash-routed) */
-  .js .view:not(.is-active){ display:none; }
-  .nav-links a[aria-current="page"]{ color:var(--text) !important; }
+/* ---------- base ---------- */
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{ margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--paper); color:var(--text);
+  font:400 var(--fs-body)/1.6 var(--sans); font-optical-sizing:none; font-variation-settings:"opsz" 20;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:clip; }
+/* Every `font:` shorthand below resets optical sizing to auto, which would switch large serif
+   text to Source Serif 4's tall display cut. Pin the text cut everywhere, past the shorthand. */
+*, *::before, *::after{ font-optical-sizing:none !important; font-variation-settings:"opsz" 20 !important; }
+body::after{ content:""; position:fixed; inset:0; z-index:90; pointer-events:none; opacity:.24; mix-blend-mode:multiply; background-image:var(--grain-paper); }
+main{ flex:1 0 auto; }
+a{ color:inherit; text-decoration:none; }
+::selection{ background:var(--ink); color:var(--phos); }
+:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+.screen :focus-visible, .site-foot :focus-visible{ outline-color:var(--phos); }
+h1, h2, h3, p, figure, dl, dd, ol, ul{ margin:0; font-weight:400; }
+ol, ul{ padding:0; list-style:none; }
+b, strong{ font-weight:400; }
+@keyframes fadein{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes blink{ 50%{ opacity:.15; } }
 
-  /* request-access form */
-  .access-form{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 24px; margin:44px 0 0; max-width:620px; }
-  .access-form .field{ display:flex; flex-direction:column; gap:8px; }
-  .access-form input{ width:100%; min-height:52px; margin:0; padding:14px 16px; border:1px solid var(--border); border-radius:0; background:var(--bg-panel); font:400 16px/1.4 var(--sans); color:var(--text); outline:none; }
-  .access-form input:focus{ border-color:var(--text); }
-  .access-form .form-actions{ grid-column:1/-1; display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin-top:6px; }
-  .access-form .form-note{ margin:0; font-size:15px; color:var(--muted); }
-  .access-form button[disabled]{ opacity:.6; cursor:default; }
-  .access-form .honey{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-  .access-done{ display:none; }
-  .is-sent .access-form, .is-sent .access-intro{ display:none; }
-  .is-sent .access-done{ display:block; }
+/* ---------- grid ---------- */
+.wrap{ max-width:calc(var(--page) + 2 * var(--pad)); margin:0 auto; padding-left:var(--pad); padding-right:var(--pad); }
+.grid{ display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gutter); align-items:start; }
+.c-main { grid-column:1 / 8; }
+.c-aside{ grid-column:9 / 13; }
+.c-wide { grid-column:1 / 13; }
+.c-full { grid-column:1 / 13; }
+.c-hero { grid-column:1 / 8; }
 
-  @media (max-width:680px){
-    header nav{ flex-wrap:wrap; row-gap:10px !important; }
-    .nav-links{ order:3; width:100%; gap:22px !important; }
-    .access-form{ grid-template-columns:1fr; }
-    .compare{ grid-template-columns:1fr !important; }
-    .compare-left{ padding-right:0 !important; }
-    .row{ grid-template-columns:1fr !important; gap:6px !important; }
-    .compare-right{ padding-left:0 !important; margin-top:28px !important; }
-  }
-  @media (max-width:820px){
-    #hoot-owl{ display:none !important; }
-  }
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    *{ transition:none !important; animation:none !important; }
-  }
+/* ---------- type ---------- */
+.display{ font:400 var(--fs-display)/1.06 var(--serif); letter-spacing:-.012em; text-wrap:balance; }
+.h2{ font:400 var(--fs-heading)/1.15 var(--serif); letter-spacing:-.006em; text-wrap:balance; }
+@media (min-width:720px){ .display, .h2{ white-space:nowrap; } }   /* every title on one line; phones wrap */
+.lede, .body{ font:400 var(--fs-body)/1.6 var(--sans); max-width:34em; }
+.note{ font:400 var(--fs-small)/1.55 var(--sans); color:var(--muted); max-width:40em; }
+.label{ font:400 var(--fs-label)/1.3 var(--sans); letter-spacing:.1em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+
+/* vertical rhythm: 24 between blocks, 32 before lists and actions, 48 around figures and groups */
+.c-main > * + *, .c-hero > * + *{ margin-top:var(--s5); }
+.c-main > .ledger, .c-hero > .ledger{ margin-top:var(--s6); }
+
+/* ---------- controls ---------- */
+.btn{ position:relative; z-index:2; display:inline-flex; align-items:center; gap:12px; background:var(--ink); color:var(--phos); border:0; border-radius:0; padding:16px 22px; font:400 var(--fs-label)/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+.btn::after{ content:"→"; letter-spacing:0; }
+.btn:hover{ background:var(--ink-hi); }
+.btn[disabled]{ opacity:.6; cursor:default; }
+.link{ font-size:var(--fs-body); color:var(--text); border-bottom:1px solid var(--rule); padding-bottom:2px; }
+.link:hover{ border-color:var(--ink); }
+.c-main > .actions, .c-hero > .actions, .actions{ display:flex; align-items:center; gap:var(--s5); flex-wrap:wrap; margin-top:var(--s6); }
+
+/* ---------- header ---------- */
+.site-head{ position:sticky; top:0; z-index:50; background:var(--paper); }
+.site-head .grid{ align-items:center; min-height:64px; }
+.logo{ grid-column:1 / 3; display:flex; align-items:center; gap:10px; }
+.logo img{ display:block; height:30px; width:auto; }
+.logo span, .foot-logo span{ font:400 22px/1 var(--serif); letter-spacing:0; text-transform:none; }   /* the wordmark */
+.nav-cta{ font:400 var(--fs-label)/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:6px 0; }
+.nav-cta{ grid-column:9 / 13; justify-self:end; color:var(--text); border-bottom:1px solid var(--ink); padding:4px 0; }
+
+/* ---------- views + sections ---------- */
+.hero{ padding-top:var(--s9); padding-bottom:var(--s9); }
+.hero .c-aside{ grid-row:1 / span 6; }
+@media (min-width:961px){
+  .hero .c-hero{ grid-row:1 / span 6; align-self:center; }   /* short text, centred on the owl */
+}
+.sec{ scroll-margin-top:72px; }
+.sec > .grid{ padding:var(--s8) 0 var(--s9); }
+.sec .grid > figure.c-wide, .sec .grid > figure.c-full,
+.sec .grid > figure + .c-main, .sec .grid > figure + .c-main + .c-aside{ margin-top:var(--s7); }
+
+/* ledger: indexed rows, the one list vocabulary */
+.ledger{ max-width:34em; }
+.ledger > li + li{ margin-top:var(--s5); }
+.ledger h3{ font:inherit; line-height:1.5; color:var(--text); }
+.ledger p{ margin-top:2px; color:var(--muted); line-height:1.6; }
+.ledger .ref{ display:block; margin-top:2px; font-size:var(--fs-small); }
+
+/* ---------- screens: inset ink panels ---------- */
+.screen{ position:relative; z-index:2; background:var(--ink); color:var(--phos); overflow:hidden; isolation:isolate; box-shadow:inset 0 0 0 1px rgba(236,223,196,.06); }
+.screen::before{ content:""; position:absolute; inset:0; z-index:5; pointer-events:none; background:var(--vignette), var(--scan); }
+.screen::after{ content:""; position:absolute; inset:0; z-index:6; pointer-events:none; background-image:var(--grain-screen); opacity:.10; mix-blend-mode:screen; }
+.screen-bar{ display:flex; justify-content:space-between; align-items:center; gap:var(--s4); padding:11px 16px; color:var(--phos-dim); }
+.rec{ display:inline-block; width:7px; height:7px; margin-right:9px; background:var(--phos); vertical-align:1px; animation:blink 1.4s steps(2, jump-none) infinite; }
+.plate{ display:block; width:100%; aspect-ratio:var(--ar, 1); image-rendering:pixelated; image-rendering:crisp-edges; }
+.screen-btn{ background:none; border:0; padding:0; font:inherit; letter-spacing:inherit; text-transform:inherit; color:var(--phos); cursor:pointer; position:relative; z-index:8; }
+.flyer{ position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; image-rendering:pixelated; image-rendering:crisp-edges; }   /* the owl, passing through */
+
+/* ---------- the story: one screen, four beats ---------- */
+.story .plate{ --ar:12/5; }
+@media (max-width:1100px){ .story .plate{ --ar:3/2; } }
+.story-line{ position:absolute; left:24px; right:24px; top:76%; z-index:3; max-width:52ch; margin:0 auto; text-align:center; text-wrap:balance; font:400 var(--fs-heading)/1.2 var(--serif); color:var(--phos); opacity:0; filter:blur(8px); transition:opacity 350ms ease, filter 350ms ease; }
+.story-line.is-on{ opacity:1; filter:none; transition:opacity 800ms ease 600ms, filter 800ms ease 600ms; }
+.story-after{ max-width:none; }
+.story-dial{ position:absolute; top:67.5%; z-index:3; width:40%; left:12%; text-align:center; color:var(--phos-dim); opacity:0; transition:opacity 300ms ease; }
+.story-dial + .story-dial{ left:48%; }
+.story.is-dials .story-dial{ opacity:1; transition:opacity 800ms ease 600ms; }
+
+/* two-up figure */
+.duo{ display:grid; grid-template-columns:1fr 1fr; }
+.duo > div{ padding:var(--s6); }
+.duo .plate{ --ar:17/9; margin-bottom:var(--s5); }
+.duo .num{ font:400 var(--fs-heading)/1 var(--serif); font-variant-numeric:lining-nums tabular-nums; color:var(--phos); }
+.duo .num + p{ margin-top:var(--s2); color:var(--phos-dim); font:400 var(--fs-small)/1.45 var(--sans); }
+
+/* ---------- voices: the crowd, the TikToks played over it, the fold into the owl ---------- */
+.voices{ -webkit-user-select:none; user-select:none; }
+.voices .plate{ --ar:12/5; }
+@media (max-width:1100px){ .voices .plate{ --ar:3/2; } }
+.voices-name{ position:absolute; left:0; right:0; bottom:72px; z-index:2; margin:0 auto; text-align:center; color:var(--phos); opacity:0; filter:blur(14px); transition:opacity 2200ms ease, filter 2200ms ease; }   /* comes into focus */
+.voices.is-folded .voices-name{ opacity:1; filter:none; }
+.voices-line{ position:absolute; left:16px; right:16px; top:50%; z-index:2; max-width:none; margin:0; transform:translateY(-50%); text-align:center; color:var(--phos); opacity:0; visibility:hidden; filter:blur(14px); transition:opacity 1000ms ease, filter 1000ms ease, visibility 0s 1000ms; }
+.voices.is-line .voices-line{ opacity:1; visibility:visible; filter:none; transition:opacity 1500ms ease, filter 1500ms ease; }
+.voices.is-quiet .voices-name{ opacity:0; visibility:hidden; transition:none; }
+.voices-play{ position:absolute; left:50%; top:50%; z-index:7; transform:translate(-50%,-50%); background:var(--phos); color:var(--ink); white-space:nowrap; padding:20px 30px; box-shadow:0 0 0 12px var(--ink); transition:opacity 1200ms ease; }
+.voices.is-clearing .voices-play{ opacity:0; visibility:hidden; transition:none; }
+.voices.is-folded .voices-play{ top:auto; bottom:16px; transform:translateX(-50%); padding:16px 22px; box-shadow:none; }
+.voices-play::after{ content:none; }
+.voices-play:hover{ background:#fff8e6; }
+.voices-stop{ background:none; border:0; padding:0; font:inherit; letter-spacing:inherit; text-transform:inherit; color:var(--phos); cursor:pointer; visibility:hidden; position:relative; z-index:8; }
+.voices-row{ position:absolute; left:0; width:100%; z-index:7; }   /* above the grain: TikTok's players are shown untouched */
+.voices-row[hidden]{ display:none; }
+.voices-row iframe{ position:absolute; border:0; background:#000; opacity:0; }   /* not visibility:hidden, which stops the player from starting */
+.voices-row iframe.is-on{ opacity:1; transition:opacity 500ms ease; }
+.voices-row.is-leaving iframe{ opacity:0; box-shadow:none; transition:opacity 900ms ease; pointer-events:none; }
+.voices-row iframe.is-speaking{ z-index:2; box-shadow:0 0 0 3px var(--phos); }
+.voices.is-playing .voices-stop{ visibility:visible; }
+.voices.is-playing .voices-play, .voices.is-playing .voices-name{ opacity:0; visibility:hidden; transition:none; }
+.voices + .note{ margin-top:var(--s4); }
+.voices + .note a{ border-bottom:1px solid var(--rule); }
+.voices + .note a:hover{ color:var(--text); border-color:var(--ink); }
+
+/* ---------- replay ---------- */
+.replay-body{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); }
+.replay-side{ display:flex; flex-direction:column; }
+.stage{ position:relative; }
+.stage .plate{ --ar:400/260; }
+.map{ padding:var(--s4) 16px var(--s5); }
+.map-head{ color:var(--phos-dim); margin-bottom:var(--s3); }
+.map ol{ counter-reset:step; }
+.map li{ display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:8px; align-items:baseline; padding:8px 0; font-size:var(--fs-small); line-height:1.45; color:var(--phos-dim); transition:color 300ms ease; }
+.map li::before{ counter-increment:step; content:counter(step, decimal-leading-zero); font:400 var(--fs-label) var(--sans); letter-spacing:.1em; font-variant-numeric:tabular-nums; color:var(--phos-dim); }
+.map li .st{ font:400 var(--fs-label)/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; font-variant-numeric:tabular-nums; white-space:nowrap; padding:4px 6px; border:1px dashed rgba(236,223,196,.3); color:var(--phos-dim); }
+.map li[data-state="partial"], .map li[data-state="covered"]{ color:var(--phos); }
+.map li[data-state="partial"] .st{ border:1px dashed var(--phos); color:var(--phos); }
+.map li[data-state="covered"] .st{ border:1px solid var(--phos); background:var(--phos); color:var(--ink); }
+.map li.flash{ animation:flash 900ms steps(6) 1; }
+@keyframes flash{ 0%,33%,66%{ background:rgba(236,223,196,.12); } 17%,50%,83%,100%{ background:transparent; } }
+.chat{ position:relative; height:520px; display:flex; flex-direction:column; padding:0 var(--s6) var(--s5); }
+#turns{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 64px); mask-image:linear-gradient(to bottom, transparent 0, #000 64px); }
+.problem{ padding:var(--s5) 0 var(--s4); font:400 var(--fs-small)/1.55 var(--sans); color:var(--phos-dim); }
+.problem .label{ color:var(--phos); margin-right:10px; }
+.turn{ display:grid; grid-template-columns:96px minmax(0,1fr); gap:var(--s4); padding:14px 0 2px; animation:fadein 200ms ease; }
+.turn .who{ font:400 var(--fs-label)/1.3 var(--sans); letter-spacing:.1em; text-transform:uppercase; font-variant-numeric:tabular-nums; color:var(--phos-dim); padding-top:5px; }
+.turn .who i{ font-style:normal; color:var(--phos); margin-right:6px; }
+.turn p{ font:400 var(--fs-small)/1.6 var(--sans); color:var(--phos-dim); }
+.turn.owl p{ color:var(--phos); }
+.turn .caret{ display:inline-block; width:.5em; height:1em; margin-left:1px; background:var(--phos); vertical-align:-2px; animation:blink 1s steps(2, jump-none) infinite; }
+.turn .dots::after{ content:"···"; letter-spacing:.2em; animation:blink 900ms steps(2, jump-none) infinite; }
+.tally{ margin-top:var(--s4); font:400 var(--fs-small)/1.55 var(--sans); color:var(--phos); animation:fadein 300ms ease; }
+
+/* ---------- FAQ ---------- */
+.faq{ display:grid; grid-template-columns:1fr 1fr; column-gap:var(--gutter); padding-bottom:var(--s7); }
+.faq-q{ width:100%; display:grid; grid-template-columns:auto 1fr; column-gap:var(--s3); align-items:baseline; padding:var(--s2) 0; background:none; border:0; cursor:pointer; text-align:left; color:var(--phos); font:400 var(--fs-small)/1.5 var(--sans); }
+.faq-q .ic{ color:var(--phos-dim); transition:transform 180ms ease; }
+.faq-item.is-open .ic{ transform:rotate(45deg); }
+.faq-a{ display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows 180ms ease, visibility 0s 180ms; }
+.faq-item.is-open .faq-a{ grid-template-rows:1fr; visibility:visible; transition:grid-template-rows 180ms ease; }
+.faq-a > div{ overflow:hidden; }
+.faq-a p{ max-width:36em; padding:0 0 var(--s4); font:400 var(--fs-small)/1.6 var(--sans); }
+
+/* ---------- request access ---------- */
+.c-hero > .access-form{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s5) var(--gutter); margin-top:var(--s7); }
+.field{ display:flex; flex-direction:column; gap:var(--s2); }
+.field label{ font:400 var(--fs-small)/1.4 var(--sans); color:var(--muted); }
+.field input{ width:100%; min-height:52px; margin:0; padding:14px 16px; border:1px solid var(--field); border-radius:0; background:var(--paper-hi); font:400 var(--fs-body)/1.4 var(--sans); color:var(--text); }
+.field input:focus{ border-color:var(--ink); outline:2px solid var(--ink); outline-offset:0; }
+.form-actions{ grid-column:1 / -1; display:flex; align-items:center; gap:var(--s5); flex-wrap:wrap; margin-top:var(--s2); }
+.form-note{ font:400 var(--fs-small)/1.55 var(--sans); color:var(--muted); }
+.honey{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.c-hero > .access-done{ display:none; margin-top:var(--s7); }
+.is-sent .access-form, .is-sent .access-intro{ display:none; }
+.is-sent .c-hero > .access-done{ display:block; }
+.c-hero > .direct{ margin-top:var(--s7); }
+.direct .actions{ margin-top:var(--s3); }
+
+/* ---------- footer: the page ends in a screen ---------- */
+.horizon{ display:block; width:100%; height:60px; margin-bottom:-1px; image-rendering:pixelated; }
+.site-foot{ position:relative; background:var(--ink); color:var(--phos-dim); padding:var(--s7) 0 var(--s8); isolation:isolate; }
+.site-foot::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:var(--scan); }
+.site-foot::after{ content:""; position:absolute; inset:0; pointer-events:none; background-image:var(--grain-screen); opacity:.08; mix-blend-mode:screen; }
+.site-foot .grid{ row-gap:var(--s5); align-items:center; }
+.foot-logo{ grid-column:1 / 3; display:flex; align-items:center; gap:10px; color:var(--phos); }
+.foot-logo img{ height:28px; width:auto; filter:invert(1) sepia(.35) brightness(.95); }
+.foot-mid{ grid-column:3 / 9; }
+.foot-links{ grid-column:9 / 13; display:flex; gap:var(--s5); justify-content:flex-end; flex-wrap:wrap; }
+.foot-links a:hover{ color:var(--phos); }
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  :root{ --pad:28px; }
+  .grid{ grid-template-columns:minmax(0,1fr); }
+  .c-main, .c-aside, .c-wide, .c-full, .c-hero, .foot-logo, .foot-mid, .foot-links{ grid-column:1 / -1; }
+  .hero .c-aside{ grid-row:auto; margin-top:var(--s7); }
+  .sec > .grid{ padding-top:var(--s7); }
+  .sec .grid > .c-aside{ margin-top:var(--s7); }
+  .site-head .grid{ grid-template-columns:auto 1fr auto; }
+  .logo{ grid-column:1; } .nav-cta{ grid-column:3; }
+  .replay-body{ grid-template-columns:minmax(0,1fr); }
+  .replay-side{ order:2; }
+  .stage{ display:none; }
+  .foot-links{ justify-content:flex-start; }
+}
+@media (max-width:820px){
+}
+@media (max-width:640px){
+  :root{ --pad:20px; }
+  .hero{ padding-top:var(--s8); padding-bottom:var(--s8); }
+  .site-head .grid{ grid-template-columns:1fr auto; row-gap:0; padding-top:var(--s2); padding-bottom:var(--s3); }
+  .chat{ height:480px; padding:0 var(--s4) var(--s4); }
+  .turn{ grid-template-columns:1fr; gap:2px; }
+  .voices .plate, .story .plate{ --ar:4/5; }
+  .story-line{ top:64%; left:16px; right:16px; } .story-dial{ top:56%; left:4%; width:46%; } .story-dial + .story-dial{ left:50%; }
+  .faq{ grid-template-columns:1fr; }
+  .duo{ grid-template-columns:1fr; }
+  .duo > div{ padding:var(--s5) var(--s4); }
+  .c-hero > .access-form{ grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ transition:none !important; animation:none !important; }
+}
 </style>
 </head>
 <body>
 
-<div id="hoot-owl" aria-hidden="true">
-  <img alt="">
-</div>
 
-<header style="position:sticky; top:0; z-index:50; background:var(--bg);">
-  <nav style="max-width:760px; margin:0 auto; padding:15px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px;">
-    <a href="#home" style="display:flex; align-items:center; gap:10px; color:var(--text);">
-      <span style="font-family:var(--serif); font-size:21px; font-weight:500; letter-spacing:-0.01em;">Hoot</span>
+<header class="site-head">
+  <div class="wrap grid">
+    <a class="logo" href="#top" aria-label="Hoot, home">
+      <img src="assets/owl2/stand.png" alt="" width="23" height="30">
+      <span>Hoot</span>
     </a>
-    <div class="nav-links" style="display:flex; align-items:center; gap:26px; font-family:var(--mono); font-size:11px; letter-spacing:0.11em; text-transform:uppercase; color:var(--muted);">
-      <a href="#how" data-nav="how" style="color:var(--muted);">How it works</a>
-      <a href="#research" data-nav="research" style="color:var(--muted);">Research</a>
-    </div>
-    <a href="#access" data-nav="access" style="font-family:var(--mono); font-size:11px; letter-spacing:0.11em; text-transform:uppercase; color:var(--text); border-bottom:1px solid var(--text); padding-bottom:2px;">Request access</a>
-  </nav>
+    <a class="nav-cta" href="#access">Request access</a>
+  </div>
 </header>
 
 <main id="top">
 
-<div class="view is-active" data-view="home">
+<!-- One page, one story: the voices, the worry, the evidence, the slow clock, the answer, the proof, the ask. -->
 
-  <section style="max-width:760px; margin:0 auto; padding:96px 24px 76px;">
-    <h1 style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; margin:0 0 26px; max-width:19ch;">An AI tutor you can take apart, on a platform built to run the study.</h1>
-    <p style="font-size:19px; line-height:1.6; color:var(--muted); margin:0 0 34px; max-width:56ch;">Hoot is two tutoring functions that switch on separately, and the study infrastructure around them: assignment, logging, consent and export. It is for researchers, faculty and instructors who want to know which part of an AI tutor does what.</p>
-    <div class="hero-cta" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
-      <a class="btn-solid" href="#access" style="color:var(--bg); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em; padding:14px 26px;">Request access</a>
-      <a href="#problem" style="font-family:var(--sans); font-size:17px; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:2px;">Keep reading ↓</a>
+  <section class="hero wrap">
+    <div class="grid">
+      <div class="c-hero">
+        <h1 class="display">Hoot Research</h1>
+        <p class="lede">Hoot Research is one platform for institutions and researchers to ensure learning remains the priority, always.</p>
+        <p class="lede">We are on a mission to create a future where artificial intelligence enables us to collectively learn, because the goal has never been the answer. It has always been cultivating the minds that find it.</p>
+        <div class="actions hero-cta">
+          <a class="btn" href="#access">Request access</a>
+          <a class="link" href="#voices">Hear why</a>
+        </div>
+      </div>
+      <figure class="c-aside">
+        <div class="screen">
+          <canvas class="plate" data-plate="owl" data-rings="always" style="--ar:4/5" aria-hidden="true"></canvas>
+        </div>
+      </figure>
     </div>
   </section>
 
-  <section id="problem" class="band" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 32px;"><span class="fwn">Performance is </span>not learning</h2>
-    <div class="compare figures" style="display:grid; grid-template-columns:1fr 1fr; gap:0; padding:4px 0;">
-      <div class="compare-left" style="padding-right:36px;">
-        <p style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; color:var(--text); margin:0 0 10px;">48% better</p>
-        <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:0;">on practice problems, with a plain chatbot.</p>
+  <section id="voices" class="sec wrap">
+    <div class="grid">
+      <div class="c-main">
+        <h2 class="h2">Students and professors are saying it out loud.</h2>
+        <p class="body">Students leaned on AI to get through the semester. Then came the exam, the interview, the first day on the job.</p>
       </div>
-      <div class="compare-right" style="padding-left:36px;">
-        <p style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; color:var(--text); margin:0 0 10px;">17% worse</p>
-        <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:0;">on the exam, once it was removed.</p>
-      </div>
-    </div>
-    <p style="font-size:18px; line-height:1.65; color:var(--text); margin:30px 0 0; max-width:62ch;">That is one large study of students given a plain chatbot (Bastani et al., 2025, PNAS). Doing well while the tool is open is not the same as having learned (Soderstrom &amp; Bjork, 2015).</p>
-    <p class="pull" style="margin:30px 0 0; padding:0 0 0 20px; border-left:1px solid var(--border); font-size:18px; color:var(--muted); line-height:1.5; max-width:60ch;">The effect depends on how the AI is designed, not on whether it is present.</p>
-  </section>
-
-  <section id="gap" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 20px;"><span class="fwn">What current studies </span>can't tell you</h2>
-    <div class="rows" style="margin:12px 0 0;">
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">AI or no AI</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Most studies compare a class with AI to a class without. They can't say which part helped.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">One lump</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Designed tutors are tested whole. If the result is good or bad, the cause stays inside the box.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Rebuilt every time</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Each research team builds randomization, logging, consent and data cleaning from scratch.</div>
-      </div>
+      <!-- Public TikToks in TikTok's own players, side by side, never copied or covered. Nothing loads from TikTok
+           until Play is pressed. The credit line below is the list of clips: the first five fill the row left to
+           right, everyone after takes over the place of the person five before them, once that person has had their say. data-cuts is the
+           edit: whose sound is up, from which second to which. data-overlap is who piles in over the last voice, and
+           from which second. data-rest is where a muted clip idles, to keep swearing out of its captions.
+           To drop someone, delete their link and their cuts. -->
+      <figure class="c-full">
+        <div class="screen voices" data-cuts="@ethanerron 0 4.1, @iamjasongibson 71.3 74.5, @chloevanberkel 4.7 8, @lani_527 11.6 14.8, @kaelynsmind 54.2 56.7, @callmedrwalker 24 26.2, @sierranicoleofficial 222.7 224.8, @_fxn04 11 12.7, @sagecadence_ 27.15 29, @perezbrenna 0 1.5, @professorcasey 32.5 33.8, @drshifalisingh 0 1.3"
+             data-overlap="@sagecadence_ 29, @perezbrenna 19.8, @_fxn04 4.7, @professorcasey 50.3">
+          <div class="screen-bar label"><span class="voices-status" role="status"></span><button type="button" class="voices-stop">Stop</button></div>
+          <canvas id="voices-plate" class="plate" data-plate="voices" data-rings="always" aria-hidden="true"></canvas>
+          <p class="voices-line display">It’s time we learn again.</p>
+          <p class="voices-name h2">Hoot Research</p>
+          <div class="voices-row" hidden></div>
+          <button type="button" class="btn voices-play">Play</button>
+        </div>
+        <figcaption class="note">Public TikToks by <a href="https://www.tiktok.com/@iamjasongibson/video/7664639999479958797" data-clip="7664639999479958797" data-rest="44" target="_blank" rel="noopener">@iamjasongibson</a>, <a href="https://www.tiktok.com/@chloevanberkel/video/7450662148885253407" data-clip="7450662148885253407" target="_blank" rel="noopener">@chloevanberkel</a>, <a href="https://www.tiktok.com/@ethanerron/video/7496681651389336863" data-clip="7496681651389336863" target="_blank" rel="noopener">@ethanerron</a>, <a href="https://www.tiktok.com/@lani_527/video/7527062614703131935" data-clip="7527062614703131935" data-rest="8.2" target="_blank" rel="noopener">@lani_527</a>, <a href="https://www.tiktok.com/@kaelynsmind/video/7503690172777696542" data-clip="7503690172777696542" target="_blank" rel="noopener">@kaelynsmind</a>, <a href="https://www.tiktok.com/@sierranicoleofficial/video/7662098729515699469" data-clip="7662098729515699469" data-rest="24" target="_blank" rel="noopener">@sierranicoleofficial</a>, <a href="https://www.tiktok.com/@callmedrwalker/video/7678477170460609805" data-clip="7678477170460609805" target="_blank" rel="noopener">@callmedrwalker</a>, <a href="https://www.tiktok.com/@_fxn04/video/7674571482420284694" data-clip="7674571482420284694" target="_blank" rel="noopener">@_fxn04</a>, <a href="https://www.tiktok.com/@sagecadence_/video/7708478434946649375" data-clip="7708478434946649375" target="_blank" rel="noopener">@sagecadence_</a>, <a href="https://www.tiktok.com/@perezbrenna/video/7538131951518059789" data-clip="7538131951518059789" target="_blank" rel="noopener">@perezbrenna</a>, <a href="https://www.tiktok.com/@drshifalisingh/video/7708174153571994894" data-clip="7708174153571994894" target="_blank" rel="noopener">@drshifalisingh</a> and <a href="https://www.tiktok.com/@professorcasey/video/7720446300486896926" data-clip="7720446300486896926" data-rest="9.4" target="_blank" rel="noopener">@professorcasey</a>. They show the problem we work on. The creators are not affiliated with Hoot Research and do not necessarily endorse it.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section id="adds" class="band" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 20px;"><span class="fwn">What this adds </span>to the field</h2>
-    <div class="rows" style="margin:12px 0 0;">
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Separately</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">AI functions tested one at a time, not as a single product.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Step by step</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Designs documented at the level of each step.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Reusable</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Infrastructure that carries to the next study.</div>
-      </div>
-    </div>
-    <p style="font-size:18px; line-height:1.65; color:var(--text); margin:30px 0 0; max-width:62ch;">Hoot is built by Ishaan Batra and Alfonso Macarrein and was awarded a research grant. Access is by request. If you are planning a study, or want to see how it works, we would be glad to talk.</p>
-    <div class="page-actions" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:34px 0 0;">
-      <a class="btn-solid" href="#access" style="color:var(--bg); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em; padding:14px 26px;">Request access</a>
-      <a href="#how" style="font-family:var(--sans); font-size:17px; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:2px;">How it works →</a>
-    </div>
-  </section>
-
-</div>
-
-<div class="view" data-view="how">
-
-  <section id="functions" style="max-width:760px; margin:0 auto; padding:96px 24px 80px;">
-    <h1 style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; margin:0 0 26px;">Two functions, switched on separately.</h1>
-    <p style="font-size:19px; line-height:1.6; color:var(--muted); margin:0 0 34px; max-width:56ch;">Each can run alone or together, so a study can test one against the other.</p>
-    <div style="display:inline-flex; border:1px solid var(--text); margin:0 0 30px; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em;">
-      <button id="switch-hoot" type="button" data-switch="hoot" style="padding:10px 24px; border:none; cursor:pointer; background:#000000; color:var(--bg);">Hoot</button>
-      <button id="switch-apollo" type="button" data-switch="apollo" style="padding:10px 24px; border:none; border-left:1px solid var(--text); cursor:pointer; background:transparent; color:var(--text);">Apollo</button>
-    </div>
-    <div id="panel-hoot" style="animation:fadein 160ms ease;">
-      <p style="font-size:18px; line-height:1.65; color:var(--text); margin:0; max-width:62ch;"><strong style="font-weight:500;">Answers from the course.</strong> Hoot answers only from the material the instructor uploaded, cites where each answer came from, and declines anything outside it.</p>
-    </div>
-    <div id="panel-apollo" style="display:none;">
-      <p style="font-size:18px; line-height:1.65; color:var(--text); margin:0; max-width:62ch;"><strong style="font-weight:500;">The student teaches.</strong> The student explains how to solve a problem, in their own words, to an owl that is competent but clueless. The owl asks about exactly the part that was thin or wrong. Nothing in Apollo affects course grades.</p>
-    </div>
-  </section>
-
-  <section id="trust" class="band" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 20px;"><span class="fwn">Why the responses </span>can be trusted</h2>
-    <div class="rows" style="margin:12px 0 0;">
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">The judge never writes</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The judge is a classifier. For each step of an authored solution map it chooses from a fixed set of labels.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">What's covered stays covered</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Labels add up by a fixed rule, and each credited step points to the turn that earned it.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">The persona never sees the answer</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The owl asks its questions without access to the solution.</div>
+  <section id="story" class="sec wrap">
+    <div class="grid">
+      <div class="c-main"><h2 class="h2">Most students now believe it. They have reason to.</h2></div>
+      <!-- Plays itself, one beat at a time; the owl's flight wipes each beat into the next. Next skips ahead. -->
+      <figure class="c-full">
+        <div class="screen story" data-fly>
+          <div class="screen-bar label"><span class="story-src"></span><button type="button" class="screen-btn story-next">Next</button></div>
+          <canvas id="story-plate" class="plate" data-plate="story" role="img" aria-label="67% of students now say that more AI for schoolwork will harm their critical thinking, up from 54% ten months earlier (RAND, 2026). In a high school math study, students with a plain chatbot did 48% better on practice problems, then 17% worse on the exam once it was taken away, compared with students who never had it (Bastani et al., 2025). The research that could fix it runs on a slower clock than AI."></canvas>
+          <p class="story-line" aria-hidden="true">of students now say that more AI will harm their critical thinking, up from 54% ten months earlier.</p>
+          <p class="story-line" aria-hidden="true">on practice problems, with a plain chatbot.</p>
+          <p class="story-line" aria-hidden="true">on the exam once it was taken away, compared with students who never had it.</p>
+          <p class="story-line" aria-hidden="true">The research that could fix it runs on a slower clock.</p>
+          <span class="story-dial label" aria-hidden="true">AI</span><span class="story-dial label" aria-hidden="true">Learning research</span>
+        </div>
+      </figure>
+      <div class="c-main">
+        <p class="body story-after">The effect depends on how the AI is designed, not on whether it is present.</p>
       </div>
     </div>
   </section>
 
-  <section id="science" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 20px;"><span class="fwn">Each part comes from </span>the literature</h2>
-    <div class="rows" style="margin:12px 0 0;">
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Self-explanation</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The solution map. <span style="color:var(--muted);">Chi 1989, 1994.</span></div>
+  <section id="product" class="sec wrap">
+    <div class="grid">
+      <div class="c-main">
+        <h2 class="h2">So we built an owl that has to be taught.</h2>
+        <p class="body">In Teach, the student explains and the owl asks about the part that was thin or wrong. The student does the thinking. In Ask, the owl answers only from the course material and cites where each answer came from.</p>
       </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Learning by teaching</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The owl. <span style="color:var(--muted);">Biswas 2016.</span></div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Step-level formative feedback</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The judge. <span style="color:var(--muted);">Shute 2008; VanLehn 2011.</span></div>
-      </div>
-    </div>
-    <figure style="margin:36px 0 0;">
-      <svg viewBox="0 0 340 150" role="img" aria-labelledby="effect-title" style="display:block; width:100%; max-width:540px; overflow:visible;">
-        <title id="effect-title">Effect sizes reported in VanLehn's 2011 review: human tutors 0.79, step-level systems 0.76, answer-only systems 0.31.</title>
-        <line x1="124" y1="8" x2="124" y2="128" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <line x1="124" y1="128" x2="334" y2="128" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <text x="124" y="143" text-anchor="middle" fill="var(--muted)" style="font-family:var(--mono); font-size:9px; letter-spacing:0.14em;">0</text>
-        <line x1="294" y1="125" x2="294" y2="131" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <text x="294" y="143" text-anchor="middle" fill="var(--muted)" style="font-family:var(--mono); font-size:9px; letter-spacing:0.14em;">1.0</text>
-        <text x="114" y="29" text-anchor="end" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">Human tutors</text>
-        <rect x="124" y="18" width="134.3" height="14" fill="none" stroke="var(--text)" stroke-width="1.25" vector-effect="non-scaling-stroke"/>
-        <text x="265" y="29" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">0.79</text>
-        <text x="114" y="69" text-anchor="end" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">Step-level systems</text>
-        <rect x="124" y="58" width="129.2" height="14" fill="none" stroke="var(--text)" stroke-width="1.25" vector-effect="non-scaling-stroke"/>
-        <text x="260" y="69" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">0.76</text>
-        <text x="114" y="109" text-anchor="end" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">Answer-only systems</text>
-        <rect x="124" y="98" width="52.7" height="14" fill="none" stroke="var(--text)" stroke-width="1.25" vector-effect="non-scaling-stroke"/>
-        <text x="184" y="109" fill="var(--text)" style="font-family:var(--sans); font-size:11px;">0.31</text>
-      </svg>
-    </figure>
-    <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:22px 0 0; max-width:62ch;">Effect sizes from VanLehn's review (2011). These figures are from prior research on other systems. Hoot has no outcome data yet.</p>
-    <div class="page-actions" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:44px 0 0;">
-      <a class="btn-solid" href="#research" style="color:var(--bg); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em; padding:14px 26px;">Built for research →</a>
-      <a href="#access" style="font-family:var(--sans); font-size:17px; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:2px;">Request access</a>
+      <figure id="replay" class="replay c-full">
+        <div class="screen replay-frame">
+          <div class="screen-bar replay-bar label">
+            <span><span class="rec" aria-hidden="true"></span>Teach</span>
+            <span class="replay-clock" aria-hidden="true">T0 / 9</span>
+            <span>Illustration</span>
+          </div>
+          <div class="replay-body">
+            <div class="replay-side">
+              <div class="stage">
+                <canvas id="dither-owl" class="plate" data-plate="owl" data-rings="speak" data-px="2" aria-hidden="true"></canvas>
+              </div>
+              <div class="map">
+                <p class="map-head label">Solution map</p>
+                <ol id="map">
+                  <li data-step="1">Draw the forces<span class="st">—</span></li>
+                  <li data-step="2">Gravity along the ramp, mg sin θ<span class="st">—</span></li>
+                  <li data-step="3">Normal force, mg cos θ<span class="st">—</span></li>
+                  <li data-step="4">Friction, μN<span class="st">—</span></li>
+                  <li data-step="5">Solve for a<span class="st">—</span></li>
+                </ol>
+              </div>
+            </div>
+            <div class="chat" id="chat">
+              <p class="problem"><span class="label">Problem</span>A block slides down a ramp at angle θ. The coefficient of friction is μ. Find its acceleration.</p>
+              <div id="turns" aria-live="off"></div>
+            </div>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
-</div>
-
-<div class="view" data-view="research">
-
-  <section id="platform" style="max-width:760px; margin:0 auto; padding:96px 24px 80px;">
-    <h1 style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; margin:0 0 26px;">Four things a study needs.</h1>
-    <div class="rows" style="margin:8px 0 0;">
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Study design</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Arms, access gating and stratified assignment are settings.</div>
+  <section id="same" class="sec wrap">
+    <div class="grid">
+      <div class="c-main">
+        <h2 class="h2">One platform, the same for everyone.</h2>
+        <ol class="ledger">
+          <li><h3>Equal access</h3><p>Some students can pay for AI and some can't. Hoot comes from the institution, so every student gets the same one.</p></li>
+          <li><h3>One standard</h3><p>Every course runs the same platform, so studies can finally be compared.</p></li>
+          <li><h3>Tested in parts</h3><p>Teach and Ask switch on separately, so a study can show which one helped.</p></li>
+        </ol>
       </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Causal checks</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">The seed and assignments are logged, interaction logs are stamped by arm, and usage is reported by arm.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Consistent treatment</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Every student in an arm gets the same intervention.</div>
-      </div>
-      <div class="row" style="display:grid; grid-template-columns:150px 1fr; gap:20px; padding:14px 0;">
-        <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--muted);">Participant safeguards, enforced in software</div>
-        <div style="font-size:17px; line-height:1.55; color:var(--text);">Consent is collected in the platform and hidden from the instructor until grades post. Study IDs are random. No course grades are stored. Small groups are suppressed in exports. Under-18s and withdrawals are excluded automatically.</div>
-      </div>
-    </div>
-    <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:26px 0 0; max-width:62ch;">The platform enforces a study's safeguards. A review board still approves each protocol.</p>
-  </section>
-
-  <section id="pilot" class="band" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 32px;"><span class="fwn">Early pilot: </span>usage, not outcomes</h2>
-    <div class="compare figures" style="display:grid; grid-template-columns:1fr 1fr; gap:0; padding:4px 0;">
-      <div class="compare-left" style="padding-right:36px;">
-        <p style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; color:var(--text); margin:0 0 10px;">47%</p>
-        <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:0;">of the class taught Apollo in week one.</p>
-      </div>
-      <div class="compare-right" style="padding-left:36px;">
-        <p style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; color:var(--text); margin:0 0 10px;">119</p>
-        <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:0;">teaching attempts.</p>
-      </div>
-    </div>
-    <p style="font-size:18px; line-height:1.65; color:var(--text); margin:30px 0 0; max-width:62ch;">Apollo was fully optional. Self-reported use matched the logs. These numbers describe use. They say nothing yet about learning.</p>
-  </section>
-
-  <section id="faq" style="max-width:760px; margin:0 auto; padding:80px 24px; scroll-margin-top:76px;">
-    <h2 style="font-family:var(--serif); font-weight:600; font-variation-settings:'opsz' 28; font-size:31px; line-height:1.18; letter-spacing:-0.02em; margin:0 0 20px;">Questions</h2>
-
-    <div data-faq-item style="">
-      <button type="button" data-faq-toggle style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px 0; background:none; border:none; cursor:pointer; text-align:left; font-family:var(--serif); font-weight:500; font-size:19px; color:var(--text);">
-        <span>How is this different from MATHia, Khanmigo or LearnLM?</span>
-        <span data-faq-icon style="font-family:var(--mono); font-size:20px; line-height:1; color:var(--muted); transition:transform 180ms ease; transform:rotate(0deg);">+</span>
-      </button>
-      <div data-faq-panel style="display:grid; grid-template-rows:0fr; transition:grid-template-rows 180ms ease;"><div style="overflow:hidden;"><p style="margin:0; padding:0 0 24px; color:var(--muted); font-size:17px; line-height:1.6; max-width:60ch;">MATHia-class tutors give step-level feedback inside their own curriculum. Khanmigo and LearnLM are open conversational tutors. Hoot is not offered as a better tutor than either. It runs on your course's own material and splits into functions you can switch on separately, so a study can test each one.</p></div></div>
-    </div>
-
-    <div data-faq-item style="">
-      <button type="button" data-faq-toggle style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px 0; background:none; border:none; cursor:pointer; text-align:left; font-family:var(--serif); font-weight:500; font-size:19px; color:var(--text);">
-        <span>Can it answer outside the course material?</span>
-        <span data-faq-icon style="font-family:var(--mono); font-size:20px; line-height:1; color:var(--muted); transition:transform 180ms ease; transform:rotate(0deg);">+</span>
-      </button>
-      <div data-faq-panel style="display:grid; grid-template-rows:0fr; transition:grid-template-rows 180ms ease;"><div style="overflow:hidden;"><p style="margin:0; padding:0 0 24px; color:var(--muted); font-size:17px; line-height:1.6; max-width:60ch;">No. Hoot answers only from what the instructor uploaded and declines the rest.</p></div></div>
-    </div>
-
-    <div data-faq-item style="">
-      <button type="button" data-faq-toggle style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px 0; background:none; border:none; cursor:pointer; text-align:left; font-family:var(--serif); font-weight:500; font-size:19px; color:var(--text);">
-        <span>What does an instructor control?</span>
-        <span data-faq-icon style="font-family:var(--mono); font-size:20px; line-height:1; color:var(--muted); transition:transform 180ms ease; transform:rotate(0deg);">+</span>
-      </button>
-      <div data-faq-panel style="display:grid; grid-template-rows:0fr; transition:grid-template-rows 180ms ease;"><div style="overflow:hidden;"><p style="margin:0; padding:0 0 24px; color:var(--muted); font-size:17px; line-height:1.6; max-width:60ch;">Which material is uploaded, which functions are on, and the study settings.</p></div></div>
-    </div>
-    <div class="page-actions" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:44px 0 0;">
-      <a class="btn-solid" href="#access" style="color:var(--bg); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em; padding:14px 26px;">Request access</a>
+      <figure class="c-aside">
+        <div class="screen" data-fly>
+          <div class="screen-bar label"><span data-mix-tag>With Hoot</span></div>
+          <canvas class="plate" data-plate="mix" style="--ar:4/5" aria-hidden="true"></canvas>
+        </div>
+      </figure>
     </div>
   </section>
 
-</div>
-
-<div class="view" data-view="access">
-
-  <section id="access-page" data-form-scope style="max-width:760px; margin:0 auto; padding:96px 24px 80px;">
-    <h1 style="font-family:var(--serif); font-weight:400; font-variation-settings:'opsz' 28; font-size:clamp(34px,6vw,52px); line-height:1.08; letter-spacing:-0.02em; margin:0 0 26px;">Request access.</h1>
-    <p class="access-intro" style="font-size:19px; line-height:1.6; color:var(--muted); margin:0; max-width:40ch;">Access is by request. Tell us where to reach you and one of us will get back to you.</p>
-    <form class="access-form" id="access-form" novalidate>
-      <div class="field"><label for="a-first" style="font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted);">First name</label><input id="a-first" name="first_name" type="text" autocomplete="given-name" required></div>
-      <div class="field"><label for="a-last" style="font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted);">Last name</label><input id="a-last" name="last_name" type="text" autocomplete="family-name" required></div>
-      <div class="field"><label for="a-email" style="font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted);">Email</label><input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
-      <div class="field"><label for="a-inst" style="font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted);">Institution</label><input id="a-inst" name="institution" type="text" autocomplete="organization" required></div>
-      <div class="honey" aria-hidden="true"><label for="a-honey">Leave blank</label><input id="a-honey" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>
-      <div class="form-actions"><button class="btn-solid" type="submit" style="color:var(--bg); border:none; border-radius:0; padding:14px 28px; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.1em; cursor:pointer;">Request access</button><p class="form-note" aria-live="polite"></p></div>
-    </form>
-    <p class="access-done" aria-live="polite" style="font-size:18px; line-height:1.65; color:var(--text); margin:44px 0 0; padding:24px 0 0; max-width:62ch;">Thanks. One of us will reach out.</p>
-    <p style="font-size:16px; line-height:1.6; color:var(--muted); margin:44px 0 0; max-width:62ch;">Or reach us directly.</p>
-    <div class="page-actions" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:16px 0 0;">
-      <a href="https://www.linkedin.com/in/ishaanbatra1/" target="_blank" rel="noopener" style="font-family:var(--sans); font-size:17px; color:var(--text); border-bottom:1px solid var(--text); padding-bottom:2px;">Ishaan Batra on LinkedIn</a>
-      <a href="https://www.linkedin.com/in/alfonso-macarrein/" target="_blank" rel="noopener" style="font-family:var(--sans); font-size:17px; color:var(--text); border-bottom:1px solid var(--text); padding-bottom:2px;">Alfonso Macarrein on LinkedIn</a>
+  <section id="pilot" class="sec wrap">
+    <div class="grid">
+      <div class="c-main"><h2 class="h2">Early pilot: usage, not outcomes.</h2></div>
+      <figure class="c-wide">
+        <div class="screen" data-fly>
+          <div class="screen-bar label"><span>Purdue University</span></div>
+          <div class="duo">
+            <div>
+              <canvas class="plate" data-plate="cells" data-n="100" data-cols="20" data-lit="47" aria-hidden="true"></canvas>
+              <p class="num">47%</p>
+              <p>of the class taught the owl in week one.</p>
+            </div>
+            <div>
+              <canvas class="plate" data-plate="cells" data-n="119" data-cols="17" data-lit="119" aria-hidden="true"></canvas>
+              <p class="num">119</p>
+              <p>teaching attempts.</p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <div class="c-main">
+        <p class="body">Teach was optional. Self-reported use matched the logs. These numbers describe use, not learning.</p>
+      </div>
     </div>
   </section>
 
-</div>
+  <section id="access" class="sec wrap" data-form-scope>
+    <div class="grid">
+      <div class="c-hero">
+        <h2 class="display">Learning can't wait.</h2>
+        <p class="lede access-intro">Tell us where to reach you. One of us will get back to you.</p>
+        <form class="access-form" id="access-form" novalidate>
+          <div class="field"><label for="a-first">First name</label><input id="a-first" name="first_name" type="text" autocomplete="given-name" required></div>
+          <div class="field"><label for="a-last">Last name</label><input id="a-last" name="last_name" type="text" autocomplete="family-name" required></div>
+          <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+          <div class="field"><label for="a-inst">Institution</label><input id="a-inst" name="institution" type="text" autocomplete="organization" required></div>
+          <div class="honey" aria-hidden="true"><label for="a-honey">Leave blank</label><input id="a-honey" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="form-actions"><button class="btn" type="submit">Request access</button><p class="form-note" aria-live="polite"></p></div>
+        </form>
+        <p class="access-done" aria-live="polite">Thanks. One of us will reach out.</p>
+        <div class="direct">
+          <p class="note">Or reach us directly.</p>
+          <div class="actions">
+            <a class="link" href="https://www.linkedin.com/in/ishaanbatra1/" target="_blank" rel="noopener">Ishaan Batra on LinkedIn</a>
+            <a class="link" href="https://www.linkedin.com/in/alfonso-macarrein/" target="_blank" rel="noopener">Alfonso Macarrein on LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <figure class="c-aside">
+        <div class="screen">
+          <div class="screen-bar label"><span data-req-status>0 / 4</span></div>
+          <canvas id="access-owl" class="plate" data-plate="owl" data-rings="speak" aria-hidden="true"></canvas>
+        </div>
+      </figure>
+    </div>
+  </section>
 
 </main>
 
-<footer style="max-width:760px; margin:0 auto; padding:44px 24px 80px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; font-family:var(--mono); font-size:12px; letter-spacing:0.06em; color:var(--muted); text-transform:uppercase;">
-  <span>Hoot</span>
-  <a href="#top" style="color:var(--muted);">Back to top ↑</a>
+<canvas class="horizon" data-plate="horizon" aria-hidden="true"></canvas>
+<footer class="site-foot">
+  <div class="wrap">
+    <div id="faq" class="faq">
+      <div class="faq-item" data-faq-item>
+        <button type="button" class="faq-q" data-faq-toggle aria-expanded="false"><span>How is this different from MATHia, Khanmigo or LearnLM?</span><span class="ic" data-faq-icon aria-hidden="true">+</span></button>
+        <div class="faq-a" data-faq-panel><div><p>MATHia-class tutors give step-level feedback inside their own curriculum. Khanmigo and LearnLM are open conversational tutors. Hoot is not offered as a better tutor than either. It runs on your course's own material and splits into Teach and Ask, switched on separately, so a study can test each one.</p></div></div>
+      </div>
+      <div class="faq-item" data-faq-item>
+        <button type="button" class="faq-q" data-faq-toggle aria-expanded="false"><span>Can it answer outside the course material?</span><span class="ic" data-faq-icon aria-hidden="true">+</span></button>
+        <div class="faq-a" data-faq-panel><div><p>No. In Ask, the owl answers only from what the instructor uploaded and declines the rest.</p></div></div>
+      </div>
+      <div class="faq-item" data-faq-item>
+        <button type="button" class="faq-q" data-faq-toggle aria-expanded="false"><span>What does an instructor control?</span><span class="ic" data-faq-icon aria-hidden="true">+</span></button>
+        <div class="faq-a" data-faq-panel><div><p>Which material is uploaded, which modes are on, and the study settings.</p></div></div>
+      </div>
+      <div class="faq-item" data-faq-item>
+        <button type="button" class="faq-q" data-faq-toggle aria-expanded="false"><span>How is student data protected?</span><span class="ic" data-faq-icon aria-hidden="true">+</span></button>
+        <div class="faq-a" data-faq-panel><div><p>Consent is collected in the platform and hidden from the instructor until grades post. Study IDs are random and no course grades are stored. Under-18s and withdrawals are excluded. A review board still approves each protocol.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap grid label">
+    <a class="foot-logo" href="#top"><img src="assets/owl2/stand.png" alt="" width="21" height="28"><span>Hoot</span></a>
+    <span class="foot-mid">hootresearch.ai</span>
+    <span class="foot-links"><a href="#access">Request access</a><a href="#top">Top ↑</a></span>
+  </div>
 </footer>
 
 <script>
 (function () {
   "use strict";
 
-  var reducedMotion = function () {
-    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || /[?&]still\b/.test(location.search);
+
+  /* =================================================================
+     Dither plates: every visual on the site is a low-resolution field,
+     thresholded against an 8x8 Bayer matrix and scaled up pixelated.
+     Plates draw only while visible, at <= 12fps, and stop when done.
+     ================================================================= */
+  var B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
+           3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+  var PX = 3;
+  var PHOS = [236,223,196], INK = [22,19,15];
+  var plates = [];
+
+  /* the cute owl frames (black ink lines, cream body, white face) */
+  var OWLS = {};
+  ["stand", "sleep", "land", "hover", "glide", "fly", "soar", "flap"].forEach(function (n) {
+    var im = new Image();
+    im.onload = function () { im.ok = true; plates.forEach(function (p) { if (p.kind === "owl" || p.kind === "voices") { p.W = 0; size(p); } }); };
+    im.src = "assets/owl2/" + n + ".png";
+    OWLS[n] = im;
+  });
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(v) { v = clamp(v); return 1 - Math.pow(1 - v, 3); }
+  function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  /* ---- the owl inside an ordered-dither orb ----
+     One owl, drawn by whichever screen is hosting it. Each owl screen keeps p.o:
+     pose ("fly" = the app's responding loop, or a still frame), offset (dx, dy in
+     cells, for flying out of or into the frame) and pres (0..1, grain-by-grain). */
+  var POSE_SCALE = { stand: 1, land: .9, sleep: .72, glide: .8, fly: .72, soar: .75, flap: .85, hover: .8 };
+  /* the app's responding loop (side-on flight: in transit, and while the owl replies) */
+  var APP_LOOP = { frames: ["glide", "fly", "soar", "flap"], ms: 1280, fade: .28 };
+  /* the same loop, slowed down, for an owl at rest in its screen */
+  var HOVER_LOOP = { frames: APP_LOOP.frames, ms: 3600, fade: .28 };
+  var FLIGHT = ["glide", "fly", "soar", "flap", "hover"];
+  var CELLN = new Float32Array(4096);
+  for (var cn = 0; cn < 4096; cn++) CELLN[cn] = hash(cn * 1.618 + 7);
+  function noiseAt(x, y) { return CELLN[((y * 61 + x * 17) & 4095)]; }
+  function poseTone(p, name) {
+    var s = p.s, key = name;
+    if (s.tone[key] !== undefined) return s.tone[key];
+    var im = OWLS[name];
+    if (!im || !im.ok) return null;
+    var h = s.fitH * (POSE_SCALE[name] || 1) * (name === "sleep" && s.base === "sleep" ? 1.9 : 1);
+    var w = h * im.naturalWidth / im.naturalHeight;
+    if (w > p.W * .9) { h *= p.W * .9 / w; w = p.W * .9; }
+    var flight = FLIGHT.indexOf(name) >= 0;
+    var x0 = s.cx - w / 2, y0 = flight ? s.cy - h / 2 : s.cy + s.fitH / 2 - h;   /* flight on centre, perched on the floor */
+    var off = document.createElement("canvas"); off.width = p.W; off.height = p.H;
+    var o = off.getContext("2d");
+    o.drawImage(im, Math.round(x0), Math.round(y0), w, h);
+    var a = o.getImageData(0, 0, p.W, p.H).data, tone = new Float32Array(p.W * p.H);
+    for (var i = 0; i < p.W * p.H; i++) {
+      var al = a[i * 4 + 3] / 255;
+      if (al < .45) { tone[i] = -1; continue; }
+      var lum = (a[i * 4] * .299 + a[i * 4 + 1] * .587 + a[i * 4 + 2] * .114) / 255;
+      tone[i] = Math.pow(clamp((lum - .3) / .7), 2.6);
+    }
+    s.tone[key] = tone;
+    return tone;
+  }
+  var OWL = {
+    fps: 9, drift: true, still: 2600,
+    setup: function (p) {
+      var W = p.W, H = p.H, s = p.s = {}, c = p.cv;
+      s.base = c.getAttribute("data-owl") || "stand";
+      s.dim = c.hasAttribute("data-dim");
+      s.cx = W / 2; s.cy = H / 2; s.R = Math.min(W, H) / 2;
+      s.r0 = s.R * .42; s.r1 = s.R * .92;
+      s.fitH = s.R * 1.12;
+      s.pitch = Math.max(5, Math.round(H / 26));
+      s.tone = {};
+      if (!p.o) p.o = { pose: s.base, pres: 1, dx: 0, dy: 0 };
+    },
+    tick: function (p, t) {
+      var s = p.s, o = p.o;
+      p.amp = (p.amp || 0) + ((p.speaking ? 1 : 0) - (p.amp || 0)) * .25;
+      p.ask = p.mode === "ask" ? 1 : 0;
+      var rings = p.cv.getAttribute("data-rings");
+      p.ring = (rings === "always" ? 1 : rings === "speak" ? p.amp : 0) * (1 - p.ask);
+      /* the app's responding loop: four frames, 320ms each, the next one crossfading in */
+      if (o.pose === "fly" && !RM) {
+        var L = o.loop || APP_LOOP, n = L.frames.length;
+        var ph = ((o.clock != null ? o.clock : t) % L.ms) / L.ms * n, k = Math.floor(ph), f = ph - k;
+        s.a = poseTone(p, L.frames[k]); s.b = poseTone(p, L.frames[(k + n - 1) % n]);
+        s.mix = f < L.fade ? f / L.fade : 1;
+      } else {
+        s.a = poseTone(p, o.pose === "fly" ? "hover" : o.pose); s.b = null; s.mix = 1;
+      }
+      s.dx = Math.round(o.dx || 0); s.dy = Math.round(o.dy || 0); s.pres = o.pres == null ? 1 : o.pres;
+    },
+    field: function (p, x, y, t) {
+      var s = p.s;
+      if (s.a && s.pres > 0) {
+        var ox = x - s.dx, oy = y - s.dy;
+        if (ox >= 0 && oy >= 0 && ox < p.W && oy < p.H && noiseAt(x, y) < s.pres) {
+          var i = oy * p.W + ox, src = (s.b && noiseAt(x + 3, y + 5) >= s.mix) ? s.b : s.a, v = src[i];
+          if (v >= 0) return v;
+        }
+      }
+      var dx = x - s.cx, dy = y - s.cy, r = Math.sqrt(dx * dx + dy * dy), a = p.amp || 0;
+      var breathe = s.dim ? Math.sin(t / 2600) * s.R * .04 : Math.sin(t / 1300) * s.R * .03;
+      var r0 = s.r0 * (1 + a * .08), r1 = s.r1 * (1 + a * .12) + breathe;
+      var d = r <= r0 ? .8 : r >= r1 ? 0 : .8 * Math.pow((r1 - r) / (r1 - r0), 1.45);
+      if (s.dim) d = r < s.R * .62 ? 0 : d * .35;            /* sleeping: only a faint, slow halo */
+      if (r > r1 - 1) {
+        var e = 0;
+        if (p.ring > .01) {
+          var ph = (r - t * s.R / 2600) / (s.R * .16);
+          var c = Math.cos(ph * 6.2832); c = c > 0 ? Math.pow(c, 8) : 0;
+          e = c * Math.max(0, 1 - (r - r1) / (s.R * .7)) * .6 * p.ring;
+        }
+        if (p.ask > .01 && r > r1 + 2) {
+          /* Ask: lines of course text scrolling behind the owl */
+          var x0 = p.W * .08, x1 = p.W * .92, top = p.H * .05, bot = p.H * .95;
+          if (x >= x0 && x <= x1 && y > top && y < bot) {
+            var yy = y + t / 70, row = Math.floor(yy / s.pitch), w = yy - row * s.pitch;
+            if (w < 2 && row % 7 !== 6 && (x - x0) / (x1 - x0) < .35 + .6 * hash(row)) {
+              var fade = Math.min(1, (y - top) / (p.H * .14), (bot - y) / (p.H * .14));
+              e = Math.max(e, .6 * fade * p.ask);
+            }
+          }
+        }
+        d = Math.max(d, e);
+      }
+      return d;
+    }
   };
 
-  /* ---------- Pages: hash-routed views in one file ---------- */
-  (function () {
-    var views = [].slice.call(document.querySelectorAll("[data-view]"));
-    var navs = [].slice.call(document.querySelectorAll("[data-nav]"));
-    var base = document.title;
-    var titles = { home: base, how: "How it works · Hoot", research: "Built for research · Hoot", access: "Request access · Hoot" };
-    var current = "home";
-    function top() { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
-    function show(name) {
-      current = name;
-      views.forEach(function (v) { v.classList.toggle("is-active", v.getAttribute("data-view") === name); });
-      navs.forEach(function (n) {
-        if (n.getAttribute("data-nav") === name) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
-      });
-      document.title = titles[name] || base;
+  /* ---- the story: a giant grainy figure per beat, then two clocks. The owl's flight is the wipe:
+     left of p.edge is the new beat, right of it the old one. Its script is further down. ---- */
+  var STORY = {
+    fps: 24, drift: true, still: 0,
+    setup: function (p) {
+      p.figs = {}; p.midY = p.H * (p.W < 200 ? .34 : .38);
+      p.R = Math.min(p.H * .25, p.W * .19); p.dx = [p.W * (p.W < 200 ? .27 : .32), p.W * (p.W < 200 ? .73 : .68)];
+      if (p.now === undefined) { p.now = p.old = null; p.edge = Infinity; }
+    },
+    field: function (p, x, y, t) {
+      var b = x + (noiseAt(x, y) - .5) * 16 < p.edge ? p.now : p.old;
+      if (!b) return 0;
+      if (b === "dials") return dial(p, x, y, t, 0) || dial(p, x, y, t, 1);
+      var f = figure(p, b);
+      return f[y * p.W + x];
     }
-    function has(name) { return views.some(function (v) { return v.getAttribute("data-view") === name; }); }
+  };
+  /* a figure as a tone map. Drawn at 20px and scaled up, so the serif keeps its text cut. */
+  function figure(p, str) {
+    if (p.figs[str]) return p.figs[str];
+    var off = document.createElement("canvas"); off.width = p.W; off.height = p.H;
+    var o = off.getContext("2d"), font = '400 20px "Source Serif 4", Georgia, serif';
+    o.font = font;
+    var k = Math.min(p.H * .62 / 20, p.W * .8 / o.measureText("+48%").width);
+    o.translate(p.W / 2, p.midY); o.scale(k, k); o.font = font; o.textAlign = "center"; o.textBaseline = "alphabetic"; o.fillText(str, 0, 6.8);
+    var a = o.getImageData(0, 0, p.W, p.H).data, tone = new Float32Array(p.W * p.H), top = p.midY - 7 * k, h = 14 * k, falls = str.charAt(0) === "\u2212";
+    for (var i = 0; i < tone.length; i++) {
+      var v = (Math.floor(i / p.W) - top) / h, dx = (i % p.W - p.W / 2) / (p.W * .36), dy = (Math.floor(i / p.W) - p.midY) / (p.H * (p.W < 200 ? .23 : .34));
+      tone[i] = a[i * 4 + 3] > 120 ? (falls ? .98 - .8 * clamp(v) : .55 + .45 * clamp(v * 1.4)) : .13 * clamp(1.15 - 1.15 * Math.sqrt(dx * dx + dy * dy));
+    }
+    return (p.figs[str] = tone);
+  }
+  /* 0 runs at AI's pace, 1 at research's */
+  function dial(p, x, y, t, i) {
+    var dx = x - p.dx[i], dy = y - p.midY, r = Math.sqrt(dx * dx + dy * dy) / p.R;
+    if (r > 1.02) return 0;
+    if (r > .94) return 1;
+    var turn = RM ? .12 : t / (i ? 90000 : 1300), a = Math.atan2(dx, -dy) / 6.28318;
+    var behind = turn - a; behind -= Math.floor(behind);                /* how far the hand has already gone past here */
+    if (r > .8 && Math.abs(a * 12 - Math.round(a * 12)) < .1) return .9;
+    if (r < .07) return 1;
+    if (r < .78 && Math.min(behind, 1 - behind) * r * 6.28318 < .035) return 1;
+    return r < .78 ? Math.max(.06, (i ? .3 : .85) * clamp(1 - behind / (i ? .05 : .55))) : .06;
+  }
+
+  /* ---- one cell per unit ---- */
+  var CELLS = {
+    fps: 20, dur: 0,
+    setup: function (p) {
+      var c = p.cv;
+      p.n = +c.getAttribute("data-n"); p.cols = +c.getAttribute("data-cols"); p.lit = +c.getAttribute("data-lit");
+      p.rows = Math.ceil(p.n / p.cols);
+      p.cell = Math.max(3, Math.floor(Math.min(p.W / p.cols, p.H / p.rows)));
+      p.ox = Math.floor((p.W - p.cell * p.cols) / 2); p.oy = Math.floor((p.H - p.cell * p.rows) / 2);
+    },
+    field: function (p, x, y, t) {
+      var cx = x - p.ox, cy = y - p.oy;
+      if (cx < 0 || cy < 0) return 0;
+      var col = Math.floor(cx / p.cell), row = Math.floor(cy / p.cell);
+      if (col >= p.cols || row >= p.rows) return 0;
+      var ix = cx - col * p.cell, iy = cy - row * p.cell;
+      if (ix >= p.cell - 1 || iy >= p.cell - 1) return 0;
+      var idx = row * p.cols + col;
+      if (idx >= p.n) return 0;
+      var on = idx < p.lit && (p.sweep === undefined || x + (hash(idx) - .5) * p.cell * 3 < p.sweep);      /* lit as the owl passes over */
+      return on ? .95 - .5 * iy / p.cell : .07;
+    }
+  };
+
+  /* ---- unequal access; the owl passes, and everyone has the same tool ---- */
+  var MIX = {
+    fps: 6,
+    setup: function (p) {
+      p.cols = 6; p.rows = 7;
+      p.cw = p.W * .84 / p.cols; p.ox = p.W * .08; p.ch = p.H * .9 / p.rows; p.oy = p.H * .03;
+    },
+    field: function (p, x, y, t) {
+      var c = Math.floor((x - p.ox) / p.cw), r = Math.floor((y - p.oy) / p.ch);
+      if (c < 0 || r < 0 || c >= p.cols || r >= p.rows) return 0;
+      var dx = x - (p.ox + (c + .5) * p.cw), dy = y - (p.oy + (r + .5) * p.ch);
+      var rr = Math.sqrt(dx * dx + dy * dy), R = Math.min(p.cw, p.ch) * .36, idx = r * p.cols + c;
+      if (p.sweep === undefined || p.ox + (c + .5 + (hash(idx + 60) - .5) * .8) * p.cw < p.sweep) return rr < R * .8 ? .9 - .4 * rr / R : 0;
+      var type = Math.floor(hash(idx * 3.1 + Math.floor(t / 2400 + hash(idx) * 3) * 17) * 4);
+      if (type === 0) return 0;                                        /* no tool */
+      if (type === 1) return rr < R * .3 ? 1 : 0;                      /* a little */
+      if (type === 2) return (rr < R && rr > R - 1.6) ? .9 : 0;        /* something else */
+      return rr < R ? 1 - .3 * rr / R : 0;                             /* a paid tool */
+    }
+  };
+
+  /* ---- paper to ink, above the footer ---- */
+  var HORIZON = { color: INK, dur: 0, still: 0, field: function (p, x, y) { return Math.pow(y / (p.H - 1), 1.7); } };
+
+  /* ---- a crowd of vertical clips, speaking one after another, that folds into the owl ----
+     The backdrop for the TikToks: nobody in particular, no words. The owl underneath is the page's
+     one owl; the crowd covers it until the fold. */
+  var VOICES = {
+    fps: 12, drift: true, still: 0,
+    setup: function (p) {
+      OWL.setup(p);
+      var o = p.s; o.R *= .8; o.r0 = o.R * .42; o.r1 = o.R * .92; o.fitH = o.R * 1.12; o.cy = p.H * .42;   /* room for the name */
+      var gap = 5, fw = Math.min((p.W - gap * 6) / 5, p.H * .84 * 9 / 16);
+      p.strip = fw * PX < 190;                 /* narrower than this and a TikTok is unreadable */
+      if (p.strip) fw = Math.min(p.H * .8 * 9 / 16, p.W * .8);
+      var fh = fw * 16 / 9;
+      p.n = p.strip ? 3 : 5;
+      p.hop = p.n % 5 ? 5 : 4;                 /* shares no factor with n, so every clip gets a turn */
+      p.fw = fw; p.fh = fh; p.step = fw + gap;
+      p.fx = (p.W - (p.n * p.step - gap)) / 2; p.fy = (p.H - fh) / 2;
+      p.lim = p.H - 40;                        /* rows kept clear at the bottom, for the name and the button */
+      p.talk = 3600 / p.n; p.end = 7200;      /* the crowd goes round twice, then folds */
+    },
+    tick: function (p, t) {
+      OWL.tick(p, t);
+      if (p.began == null) p.began = t;
+      var u = t - p.began;
+      p.who = RM || p.hold || u > p.end ? -1 : Math.floor(u / p.talk) % p.n;
+      p.say = (u % p.talk) / p.talk;
+      if (!p.hold && u < p.end - 500) p.bare = false;
+      var f = RM ? 1 : p.hold ? 0 : clamp((u - p.end) / (p.foldMs || 2600));   /* hold: a TikTok is playing over the crowd */
+      p.fold = f * f * f * (f * (f * 6 - 15) + 10);
+      p.pull = 1 - .72 * p.fold;
+      p.cv.parentNode.classList.toggle("is-folded", p.fold > .72);
+    },
+    field: function (p, x, y, t) {
+      if (p.hold && p.covered) return 0;       /* every slot has its TikTok */
+      if (p.fold >= 1 || (p.fold > 0 && noiseAt(x + 11, y + 29) < p.fold)) return OWL.field(p, x, y, t) * clamp((p.lim - y) / 8);
+      if (p.bare) return 0;                    /* after the line, the owl gathers out of the dark */
+      var X = p.W / 2 + (x - p.W / 2) / p.pull, Y = p.H / 2 + (y - p.H / 2) / p.pull;
+      var i = Math.floor((X - p.fx) / p.step);
+      if (i < 0 || i >= p.n || Y < p.fy || Y > p.fy + p.fh) return 0;
+      var u = (X - p.fx - i * p.step) / p.fw, v = (Y - p.fy) / p.fh;
+      if (u > 1) return 0;
+      /* speak in a scattered order, so the clips cut around the row */
+      var on = ((i * p.hop + 2) % p.n) === p.who, k = on ? 1 : .42;
+      var tilt = (hash(i + 3) - .5) * .12 + (on ? Math.sin(t / 170) * .015 : 0), cx = .5 + tilt, cy = .4 + (hash(i + 9) - .5) * .05;
+      if (v > .74 && v < .87) {                                  /* a caption, as blocks */
+        var row = v < .8 ? 0 : 1, w = (.5 + .3 * hash(i * 5 + row)) * (on ? clamp(p.say * 3 - row) : 1);
+        if (Math.abs(u - .5) < w / 2 && (v - .74 - row * .065) < .045) return on ? 1 : .34;
+      }
+      var hx = (u - cx) / .23, hy = (v - cy) / .145, head = hx * hx + hy * hy;
+      var long = hash(i + 21) > .5, hair = hx * hx / 1.45 + (hy + .12) * (hy + .12) / (long ? 2.1 : 1.35);
+      if (head < 1 && hy > -.5 + .22 * hx * (hash(i + 5) - .5)) {
+        if (Math.abs(Math.abs(hx) - .36) < .09 && Math.abs(hy + .08) < .1) return .05;                             /* eyes */
+        if (Math.abs(hx) < .22 && Math.abs(hy - .5) < (on ? .04 + .13 * Math.abs(Math.sin(t / 90)) : .045)) return .05;   /* mouth */
+        return (.95 - .22 * Math.abs(hx + .2)) * (on ? 1 : .6);
+      }
+      if (hair < 1 && (hy < .1 || long)) return .02;
+      var sx = (u - cx) / .46, sy = (v - 1.02) / .42;
+      if (sx * sx + sy * sy < 1) return (.55 - .2 * hash(i + 40)) * k;
+      return (.17 - .1 * v) * (on ? 1.5 : 1);
+    }
+  };
+
+  var SPECS = { voices: VOICES, owl: OWL, story: STORY, cells: CELLS, mix: MIX, horizon: HORIZON };
+
+  function size(p) {
+    var r = p.cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var px = +(p.cv.getAttribute("data-px") || PX);
+    var W = Math.max(8, Math.round(r.width / px)), H = Math.max(4, Math.round(r.height / px));
+    if (W === p.W && H === p.H) return;
+    p.W = W; p.H = H; p.cv.width = W; p.cv.height = H;
+    p.img = p.ctx.createImageData(W, H);
+    if (p.spec.setup) p.spec.setup(p);
+    p.dirty = true; p.drawnAt = -1;
+  }
+  function sizeAll() { plates.forEach(size); }
+
+  function draw(p, t) {
+    if (p.spec.tick) p.spec.tick(p, t);
+    var W = p.W, H = p.H, px = p.img.data, f = p.spec.field, col = p.spec.color || PHOS, ox = 0, oy = 0;
+    if (p.spec.drift && !RM) { ox = Math.floor(t / 120) & 7; oy = Math.floor(t / 170) & 7; }
+    for (var y = 0; y < H; y++) {
+      var by = ((y + oy) & 7) * 8;
+      for (var x = 0; x < W; x++) {
+        var k = (y * W + x) * 4;
+        if (f(p, x, y, t) > (B[by + ((x + ox) & 7)] + .5) / 64) { px[k] = col[0]; px[k + 1] = col[1]; px[k + 2] = col[2]; px[k + 3] = 255; }
+        else px[k + 3] = 0;
+      }
+    }
+    p.ctx.putImageData(p.img, 0, 0);
+    p.drawnAt = t;
+    p.frame = (p.frame || 0) + 1;
+  }
+
+  [].slice.call(document.querySelectorAll("[data-plate]")).forEach(function (cv) {
+    var kind = cv.getAttribute("data-plate");
+    var p = { cv: cv, kind: kind, spec: SPECS[kind], ctx: cv.getContext("2d"), W: 0, H: 0, vis: false, last: 0, t0: null, mode: "teach" };
+    cv.__plate = p;
+    plates.push(p);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { p.vis = es[0].isIntersecting; }, { rootMargin: "60px" }).observe(cv);
+    } else p.vis = true;
+  });
+  function plateOf(id) { var el = document.getElementById(id); return (el && el.__plate) || {}; }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    for (var i = 0; i < plates.length; i++) {
+      var p = plates[i];
+      if (!p.vis || !p.W || !p.spec) continue;
+      if (p.t0 == null) p.t0 = now;
+      var t = now - p.t0;
+      if (RM || p.spec.dur === 0) { if (p.dirty) { p.dirty = false; draw(p, RM ? (p.spec.still || 2600) : t); } continue; }
+      if (p.spec.dur && p.drawnAt > p.spec.dur && !p.dirty) continue;
+      if (!p.dirty && now - p.last < 1000 / (p.spec.fps || 9)) continue;
+      p.last = now; p.dirty = false;
+      draw(p, t);
+    }
+  }
+  var rs = 0;
+  window.addEventListener("resize", function () { cancelAnimationFrame(rs); rs = requestAnimationFrame(sizeAll); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { plates.forEach(function (p) { if (p.figs) { p.figs = {}; p.dirty = true; } }); sizeAll(); });
+
+  /* ---------- Start drawing; keep old page links working ---------- */
+  (function () {
+    var OLD = { how: "product", research: "story", home: "top" };
     function route() {
-      var id = decodeURIComponent(location.hash.slice(1));
-      if (!id || id === "top" || id === "home") { if (current !== "home") show("home"); top(); return; }
-      if (has(id)) { show(id); top(); return; }
-      // an anchor inside a hidden page opens that page first
-      var el = document.getElementById(id);
-      var view = el && el.closest("[data-view]");
-      if (view && current !== view.getAttribute("data-view")) { show(view.getAttribute("data-view")); el.scrollIntoView(); }
+      var el = document.getElementById(OLD[location.hash.slice(1)]);
+      if (el) el.scrollIntoView();
     }
     window.addEventListener("hashchange", route);
+    sizeAll();
     route();
+    requestAnimationFrame(loop);
+    /* the crowd starts when most of its screen is in view, and again after it has been left */
+    var v = document.getElementById("voices-plate");
+    if (v && !RM && "IntersectionObserver" in window) {
+      var armed = true;
+      new IntersectionObserver(function (es) {
+        var r = es[0].intersectionRatio;
+        if (r === 0) { armed = true; v.__plate.began = Infinity; if (v.__stop) v.__stop(); }
+        else if (r >= .6 && armed) { armed = false; v.__plate.began = null; v.__plate.foldMs = 0; }
+      }, { threshold: [0, .6] }).observe(v);
+    }
+  })();
+
+  /* ---------- The score: made here with Web Audio, no recording ----------
+     An uneasy hum that thickens with every cut, a swell under the overlapping voices, a hard stop, then clear notes. */
+  function Score(ctx) {
+    var out = ctx.createGain(), limit = ctx.createDynamicsCompressor(), tension = ctx.createGain(), hall = ctx.createConvolver(), wet = ctx.createGain();
+    var rate = ctx.sampleRate, room = ctx.createBuffer(2, rate * 3.5, rate), hiss = ctx.createBuffer(1, rate * 2, rate), c, i, d;
+    for (c = 0; c < 2; c++) for (d = room.getChannelData(c), i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    for (d = hiss.getChannelData(0), i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    hall.buffer = room; wet.gain.value = .45;
+    tension.connect(out); tension.connect(hall); hall.connect(wet); wet.connect(out); out.connect(limit); limit.connect(ctx.destination);
+
+    function gain(v, to) { var g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
+    function filter(type, f, to) { var b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; }
+    function osc(type, f, cents, to) { var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = cents; o.connect(to); o.start(); }
+    function glide(param, v, t, secs) { param.cancelScheduledValues(t); param.setTargetAtTime(v, t, secs / 3); }
+
+    var bed = gain(0, tension), low = filter("lowpass", 240, bed);
+    osc("sawtooth", 73.42, -7, low); osc("sawtooth", 73.42, 7, low); osc("sawtooth", 110, 4, low); osc("triangle", 146.83, -4, low);
+    var sour = gain(0, tension), sl = filter("lowpass", 1500, sour);
+    osc("sawtooth", 155.56, -5, sl); osc("sawtooth", 233.08, 6, sl); osc("sawtooth", 311.13, 0, sl);
+    var rise = gain(0, tension), band = filter("bandpass", 400, rise), n = ctx.createBufferSource();
+    band.Q.value = 1.2; n.buffer = hiss; n.loop = true; n.connect(band); n.start();
+
+    function beat(t, v) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(52, t + .12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + .34);
+      o.connect(g); g.connect(tension); o.start(t); o.stop(t + .4);
+    }
+    function note(t, f, v, attack, len) {
+      [1, 2.001].forEach(function (k, j) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f * k;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v / (j ? 6 : 1), t + attack); g.gain.exponentialRampToValueAtTime(.0004, t + len / (j + 1));
+        o.connect(g); g.connect(out); g.connect(hall); o.start(t); o.stop(t + len + .1);
+      });
+    }
+    return {
+      start: function (t) { tension.gain.value = .22; glide(bed.gain, .055, t, 2.5); },
+      cut: function (t, level, secs) {                              /* level runs 0 to 1 across the cuts */
+        glide(tension.gain, .22 + .12 * level, t, 1);                 /* background, well under the voice */
+        glide(bed.gain, .06 + .08 * level, t, 1.2); glide(low.frequency, 260 + 520 * level, t, 1.2); glide(sour.gain, .014 * level, t, 1.5);
+        for (var x = 0; x < secs - .2; x += .72 - .3 * level) beat(t + x, .1 + .12 * level);
+      },
+      swell: function (t, secs) {
+        glide(tension.gain, .95, t, secs * 1.1);
+        glide(bed.gain, .3, t, secs * 1.3); glide(low.frequency, 3000, t, secs * 1.6); glide(sour.gain, .1, t, secs * 1.5);
+        glide(rise.gain, .22, t, secs * 1.8); band.frequency.setValueAtTime(400, t); band.frequency.exponentialRampToValueAtTime(5200, t + secs);
+        for (var x = 0, step = .5; x < secs - .1; x += step, step = Math.max(.16, step * .9)) beat(t + x, .24 + .3 * x / secs);
+      },
+      clear: function (t, wait, home) {                             /* everything stops; an open, waiting chord under the line; home when the owl gathers */
+        glide(tension.gain, 0, t, .07); glide(wet.gain, .12, t, .5); wet.gain.setTargetAtTime(.6, t + wait - .3, .3);
+        note(t + wait, 110, .09, 1.2, 6);
+        [220, 329.63, 493.88].forEach(function (f, j) { note(t + wait + .1 + j * .5, f, .1 - .015 * j, .04, 5); });
+        note(t + home, 73.42, .1, 1.4, 9); note(t + home, 146.83, .09, 1.2, 9);
+        [293.66, 369.99, 440, 587.33, 880].forEach(function (f, j) { note(t + home + .2 + j * .3, f, .13 - .014 * j, .03, 6.5); });
+      },
+      stop: function (t) { glide(out.gain, 0, t, .25); }
+    };
+  }
+
+  /* ---------- The TikToks: five at a time side by side, the sound cut from one line to the next, then the fold ---------- */
+  (function () {
+    var plate = document.getElementById("voices-plate"), box = plate && plate.parentNode;
+    if (!box) return;
+    var TT = "https://www.tiktok.com", LEAD = 1.5;
+    var q = function (c) { return box.querySelector(c); };
+    var play = q(".voices-play"), stop = q(".voices-stop"), row = q(".voices-row"), status = q(".voices-status");
+    var links = [].slice.call(box.parentNode.querySelectorAll("[data-clip]")), idle = status.textContent;
+    var cuts = box.getAttribute("data-cuts").split(",").map(function (c) {
+      c = c.trim().split(/\s+/);
+      return { i: links.findIndex(function (a) { return a.textContent === c[0]; }), from: +c[1], to: +c[2] };
+    }).filter(function (c) { return c.i >= 0; });
+    var pile = (box.getAttribute("data-overlap") || "").split(",").map(function (c) {
+      c = c.trim().split(/\s+/);
+      return { i: links.findIndex(function (a) { return a.textContent === c[0]; }), from: +c[1] };
+    }).filter(function (c) { return c.i >= 0; });
+    var ROW = 5, PILE = 4.2, STEP = .3, LAG = .12;          /* seconds of overlap, gap between entries, how late a player lands after a seek */
+    var MELT = 900, LINE = 3900, FOLD = 2800;               /* ms: the faces go, the line is over and the owl starts to gather, how long that takes */
+    var tiles = [], cut = -1, on = false, piling = false, timers = {}, ctx = null, score = null;
+    if (!cuts.length) { play.hidden = true; return; }
+
+    function later(name, fn, ms) { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); }
+    function hush() { Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); }
+    function tell(t, type, value) { if (t.el && t.el.contentWindow) t.el.contentWindow.postMessage({ type: type, value: value, "x-tiktok-player": true }, TT); }
+
+    function load(i) {
+      var t = tiles[i], f = document.createElement("iframe"), a = links[i];
+      f.title = "TikTok by " + a.textContent; f.allow = "autoplay; fullscreen; encrypted-media";
+      f.src = TT + "/player/v1/" + a.getAttribute("data-clip") + "?autoplay=1&rel=0";
+      t.el = f; row.appendChild(f); place();
+    }
+    function drop(t) { t.live = false; if (t.el) t.el.remove(); t.el = null; }
+    function rest(t) { if (t.rest != null) tell(t, "seekTo", t.rest); }
+    function done(i, n) {                       /* had their say: idle, or hand the place to the next person */
+      var t = tiles[i], again = cuts.some(function (c, k) { return k >= n && c.i === i; });
+      tell(t, "mute"); t.loud = 0; t.el.classList.remove("is-speaking");
+      rest(t);
+      if (!again && tiles[i + ROW] && !tiles[i + ROW].el) load(i + ROW);
+    }
+    function sound(what, a, b) { if (score) score[what](ctx.currentTime + .02, a, b); }
+    function openSound() {
+      closeSound();
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); score = Score(ctx); } catch (e) { ctx = score = null; }
+      sound("start");
+    }
+    function closeSound() {
+      if (!ctx) return;
+      var c = ctx; sound("stop"); ctx = score = null;
+      setTimeout(function () { c.close(); }, 500);
+    }
+
+    function place() {                          /* each player sits on its drawn slot; on a narrow screen they share the middle one, the speaker on top (players off the edge never start) */
+      var p = plate.__plate, k = plate.clientWidth / p.W;
+      row.style.top = plate.offsetTop + "px"; row.style.height = plate.clientHeight + "px";
+      tiles.forEach(function (t, i) {
+        if (!t.el) return;
+        var s = t.el.style;
+        s.left = (p.fx + (p.strip ? 1 : i % ROW) * p.step) * k + "px"; s.top = p.fy * k + "px";
+        s.width = p.fw * k + "px"; s.height = p.fh * k + "px";
+      });
+    }
+    function reset(note) {
+      hush(); on = piling = false; cut = -1; tiles = [];
+      row.textContent = ""; row.hidden = true; row.classList.remove("is-leaving");
+      box.classList.remove("is-playing", "is-clearing", "is-quiet", "is-line"); status.textContent = note || idle;
+      var p = plate.__plate; p.hold = p.covered = false; p.dirty = true;
+      return p;
+    }
+    function foldNow(p, ms) { p.foldMs = ms; p.began = performance.now() - (p.t0 || 0) - p.end; }
+    function end(fold, note) {                  /* the short way out: Stop, a failure, or scrolled away */
+      closeSound();
+      var p = reset(note);
+      if (fold) { foldNow(p, 2600); play.textContent = note ? "Try again" : "Play again"; play.focus({ preventScroll: true }); }
+    }
+    function overlap() {                        /* everyone at once */
+      piling = true; status.textContent = "";
+      sound("swell", PILE);
+      pile.concat(tiles.map(function (t, i) { return { i: i }; })).forEach(function (c, k, all) {      /* the named ones first, then anyone else on screen */
+        if (all.findIndex(function (o) { return o.i === c.i; }) !== k) return;
+        var t = tiles[c.i];
+        if (t.live && !t.loud) later("pile" + k, function () { if (!t.el) return; t.loud = Date.now(); tell(t, "unMute"); tell(t, "play"); t.el.classList.add("is-speaking"); t.el.style.zIndex = 3 + k; }, Math.min(k, 4) * STEP * 1000);
+      });
+      if (plate.__plate.strip) (function flick(k) {      /* one slot: flick through the faces, under three a second */
+        later("flick", function () { var up = tiles.filter(function (t) { return t.live; }); up.forEach(function (t, i) { t.el.style.zIndex = i === k % up.length ? 9 : 1; }); flick(k + 1); }, 420);
+      })(0);
+      later("cut", clarity, PILE * 1000);
+    }
+    function clarity() {                        /* silence, the faces go, the line alone in the dark, then the grain gathers into the owl */
+      var p = plate.__plate;
+      hush(); tiles.forEach(function (t) { if (t.live) tell(t, "mute"); });
+      sound("clear", MELT / 1000, LINE / 1000);
+      p.covered = p.bare = p.dirty = true;
+      row.classList.add("is-leaving"); box.classList.add("is-clearing", "is-quiet"); box.classList.remove("is-playing");
+      later("melt", function () { tiles.forEach(drop); box.classList.add("is-line"); }, MELT);
+      later("gather", function () {
+        reset(); box.classList.add("is-clearing"); foldNow(p, FOLD); play.textContent = "Play again";
+        later("rest", function () { box.classList.remove("is-clearing"); }, FOLD + 1200);
+        later("quiet", closeSound, 11000);
+      }, LINE);
+    }
+    function usable(n) { while (n < cuts.length && !tiles[cuts[n].i].live) n++; return n; }
+    function lap(n) { return n < 4 || n > cuts.length - 2 ? 0 : .1 + .2 * (n - 4) / Math.max(1, cuts.length - 6); }      /* from the fifth line on, the next voice comes in before this one is out, a little more each time */
+    function go(n) {
+      n = usable(n);
+      if (n >= cuts.length) { if (cut < 0) end(true); else overlap(); return; }
+      var was = cut < 0 ? null : tiles[cuts[cut].i], c = cuts[n], t = tiles[c.i], last = cut < 0 ? 0 : lap(cut);
+      cut = n;
+      if (was && was !== t && was.el) {
+        was.el.classList.remove("is-speaking");
+        later("done" + n, function () { if (was.el) done(tiles.indexOf(was), n); }, last * 1000);
+      }
+      if (Math.abs(Date.now() - t.due) > 600) tell(t, "seekTo", c.from);      /* not cued, or cued for another moment */
+      t.due = 0; t.loud = Date.now();
+      tell(t, "unMute"); tell(t, "play");
+      t.el.classList.add("is-speaking");
+      status.textContent = links[c.i].textContent;
+      sound("cut", n / Math.max(1, cuts.length - 1), c.to - c.from);
+      if (usable(n + 1) >= cuts.length) pile.forEach(function (o, k) {      /* last cut: run the others up to where they pile in */
+        var x = tiles[o.i];
+        if (x !== t && x.live) tell(x, "seekTo", Math.max(0, o.from - (c.to - c.from) - k * STEP));
+      });
+      later("cut", function () { go(n + 1); }, (c.to - c.from) * 1000 + 2500);        /* in case the player goes quiet on us */
+      /* run the next three clips up to their lines, still muted, so each cut lands on the word */
+      for (var m = usable(n + 1), wait = c.to - c.from - lap(n), k = 0; k < 3 && m < cuts.length; k++, wait += cuts[m].to - cuts[m].from - lap(m), m = usable(m + 1)) cue(m, wait);
+    }
+    function cue(m, wait) {
+      var d = cuts[m], x = tiles[d.i], back = Math.min(LEAD, wait, d.from + LAG);
+      if (x.due > Date.now() || x === tiles[cuts[cut].i]) return;
+      later("cue" + m, function () { x.due = Date.now() + back * 1000; tell(x, "seekTo", Math.max(0, d.from - back + LAG)); }, (wait - back) * 1000);
+    }
+    function begin() {
+      if (!on || cut >= 0) return;
+      if (tiles.some(function (t) { return t.live; })) { plate.__plate.covered = !plate.__plate.strip && tiles.slice(0, ROW).every(function (t) { return t.live; }); go(0); } else end(true, "TikTok did not load. The links are below.");
+    }
+    window.addEventListener("message", function (e) {
+      if (e.origin !== TT || !on || !e.data || !e.data["x-tiktok-player"]) return;
+      var t = tiles.filter(function (x) { return x.el && x.el.contentWindow === e.source; })[0];
+      if (!t) return;
+      var type = e.data.type, v = e.data.value, c = cuts[cut], mine = c && tiles[c.i] === t;
+      if (type === "onPlayerError" && !(v && v.errorCode === 3002)) {
+        var next = tiles.indexOf(t) + ROW;
+        t.done = true; drop(t);
+        if (tiles[next] && !tiles[next].el) load(next);                            /* a clip that is gone gives up its place at once */
+        if (mine && !piling) go(cut + 1);
+      } else if (type === "onStateChange") {
+        if (v === 1) {
+          if (!t.live) {
+            t.live = t.done = true; t.el.classList.add("is-on"); if (!mine) rest(t);
+            var old = tiles[tiles.indexOf(t) - ROW];
+            if (old && old.el) setTimeout(function () { drop(old); }, 600);           /* fades in over the last person, who then leaves */
+          }
+        }
+        else if (v === 0 && !mine) { tell(t, "seekTo", t.rest || 0); tell(t, "play"); }         /* keep the others moving */
+        else if (v === 2 && (mine || piling)) {
+          if (Date.now() - t.loud < 700) { tell(t, "mute"); tell(t, "play"); }        /* the browser refused sound: carry on without it */
+          else if (!piling) clearTimeout(timers.cut);                                              /* the viewer paused: wait */
+        }
+      } else if (type === "onCurrentTime" && v) {
+        if (mine && !piling && v.currentTime >= c.from - .4 && v.currentTime < c.to + 1) { var n = cut; later("cut", function () { go(n + 1); }, Math.max(0, c.to - lap(n) - v.currentTime) * 1000); }
+      }
+      if (cut < 0 && tiles.slice(0, ROW).every(function (x) { return x.done; })) begin();
+    });
+    play.addEventListener("click", function () {
+      var p = plate.__plate; p.hold = true; p.dirty = true; on = true; cut = -1; piling = false; hush(); openSound();
+      box.classList.remove("is-folded", "is-clearing"); box.classList.add("is-playing"); p.bare = false; row.hidden = false; status.textContent = "Loading";
+      tiles = links.map(function (a) {
+        var r = a.getAttribute("data-rest");
+        return { el: null, live: false, done: false, loud: 0, due: 0, rest: r == null ? null : +r };
+      });
+      for (var i = 0; i < Math.min(ROW, links.length); i++) load(i);
+      place(); stop.focus({ preventScroll: true });
+      later("begin", begin, 7000);
+    });
+    stop.addEventListener("click", function () { end(true); });
+    window.addEventListener("resize", function () { if (on) setTimeout(place, 60); });
+    plate.__stop = function () { if (on) end(false); else { closeSound(); if (box.classList.contains("is-clearing")) reset(); } };       /* scrolled away: silence */
   })();
 
   /* ---------- Request-access form ---------- */
@@ -399,6 +1152,14 @@
     var scope = form.closest("[data-form-scope]");
     var note = form.querySelector(".form-note");
     var button = form.querySelector('button[type="submit"]');
+    var status = document.querySelector("[data-req-status]");
+    var owl = plateOf("access-owl");
+    var fields = [].slice.call(form.querySelectorAll("input[required]"));
+    function count() {
+      var n = fields.filter(function (f) { return f.value.trim() && f.checkValidity(); }).length;
+      if (status) status.textContent = n + " / " + fields.length;
+    }
+    form.addEventListener("input", count);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { note.textContent = "Please fill in every field."; form.querySelector(":invalid").focus(); return; }
@@ -408,275 +1169,388 @@
       data._subject = "Hoot access request · " + data.first_name + " " + data.last_name;
       data._template = "table";
       button.disabled = true; note.textContent = "Sending…";
+      if (status) status.textContent = "Sending";
+      owl.speaking = true;
       fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
-        .then(function (res) { if (!res.ok) throw new Error(res.status); scope.classList.add("is-sent"); note.textContent = ""; })
-        .catch(function () { note.textContent = "That didn't send. Reach us on LinkedIn below."; button.disabled = false; });
+        .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+        .then(function (body) { if (String(body.success) !== "true") throw new Error(body.message); scope.classList.add("is-sent"); note.textContent = ""; if (status) status.textContent = "Received"; })
+        .catch(function () { note.textContent = "That didn't send. Reach us on LinkedIn below."; button.disabled = false; owl.speaking = false; count(); });
     });
   })();
 
-  /* ---------- Product switcher (Hoot ⇄ Apollo) ---------- */
+  /* ---------- Teaching-session replay ---------- */
   (function () {
-    var btnHoot = document.getElementById("switch-hoot");
-    var btnApollo = document.getElementById("switch-apollo");
-    var panelHoot = document.getElementById("panel-hoot");
-    var panelApollo = document.getElementById("panel-apollo");
-    if (!btnHoot || !btnApollo) return;
-
-    function restart(el) {
-      // re-trigger the 160ms crossfade on the newly shown block
-      el.style.animation = "none";
-      void el.offsetWidth;
-      el.style.animation = "fadein 160ms ease";
+    var owlStage = plateOf("dither-owl");
+    var root = document.getElementById("replay");
+    var turnsEl = document.getElementById("turns");
+    var clock = root && root.querySelector(".replay-clock");
+    var rows = [].slice.call(document.querySelectorAll("#map li"));
+    if (!root || !turnsEl) return;
+    var SCRIPT = [
+      { who: "student", text: "First I draw the forces on the block: gravity straight down, the normal force out of the ramp, and friction pointing up the ramp.", marks: { 1: "covered" } },
+      { who: "owl", text: "Three forces, got it. But the block slides along the ramp, not straight down. How much of gravity points along it?" },
+      { who: "student", text: "The part along the ramp is mg sin θ. That is what pulls it down the slope.", marks: { 2: "covered" } },
+      { who: "owl", text: "And friction pushes back up the ramp. How big is it?" },
+      { who: "student", text: "Friction is μ times the normal force, and the normal force is mg, so μmg.", marks: { 4: "partial" } },
+      { who: "owl", text: "Is the normal force still mg when the ramp is tilted? I'm stuck on that part." },
+      { who: "student", text: "Oh. On a tilt only mg cos θ presses into the ramp, so N = mg cos θ and friction is μmg cos θ.", marks: { 3: "covered", 4: "covered" } },
+      { who: "owl", text: "So what's left over to speed the block up?" },
+      { who: "student", text: "ma = mg sin θ − μmg cos θ, so a = g(sin θ − μ cos θ).", marks: { 5: "covered" } }
+    ];
+    var vis = { on: false };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis.on = es[0].isIntersecting; }, { rootMargin: "80px" }).observe(root);
+    else vis.on = true;
+    function active() { return vis.on && !document.hidden; }
+    function wait(ms) {
+      return new Promise(function (res) {
+        var left = ms, prev = performance.now();
+        (function t() {
+          var now = performance.now();
+          if (active()) left -= now - prev;
+          prev = now;
+          if (left <= 0) return res();
+          setTimeout(t, Math.min(40, Math.max(10, left)));
+        })();
+      });
+    }
+    function setRow(n, state, turn, flash) {
+      var li = rows[n - 1];
+      if (!li) return;
+      li.setAttribute("data-state", state || "");
+      li.querySelector(".st").textContent = state ? state + " · T" + turn : "—";
+      if (flash) { li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash"); }
+    }
+    function reset() {
+      turnsEl.innerHTML = "";
+      rows.forEach(function (li, i) { setRow(i + 1, "", 0, false); li.classList.remove("flash"); });
+      if (clock) clock.textContent = "T0 / " + SCRIPT.length;
+    }
+    function addTurn(n, who) {
+      var d = document.createElement("div");
+      d.className = "turn " + who;
+      d.innerHTML = '<span class="who"><i>T' + n + '</i>' + (who === "owl" ? "Owl" : "Student") + '</span><p></p>';
+      turnsEl.appendChild(d);
+      if (clock) clock.textContent = "T" + n + " / " + SCRIPT.length;
+      return d.querySelector("p");
+    }
+    function tally() {
+      var t = document.createElement("p");
+      t.className = "tally";
+      t.textContent = "5 of 5 steps covered. The owl never saw the answer.";
+      turnsEl.appendChild(t);
+    }
+    function applyMarks(step, n, flash) {
+      Object.keys(step.marks || {}).forEach(function (k) { setRow(+k, step.marks[k], n, flash); });
     }
 
-    function show(product) {
-      var isHoot = product === "hoot";
-      btnHoot.style.background = isHoot ? "#000000" : "transparent";
-      btnHoot.style.color = isHoot ? "var(--bg)" : "var(--text)";
-      btnApollo.style.background = isHoot ? "transparent" : "#000000";
-      btnApollo.style.color = isHoot ? "var(--text)" : "var(--bg)";
-      panelHoot.style.display = isHoot ? "block" : "none";
-      panelApollo.style.display = isHoot ? "none" : "block";
-      restart(isHoot ? panelHoot : panelApollo);
+    if (RM) {
+      SCRIPT.forEach(function (step, i) { addTurn(i + 1, step.who).textContent = step.text; applyMarks(step, i + 1, false); });
+      tally();
+      return;
     }
 
-    btnHoot.addEventListener("click", function () { show("hoot"); });
-    btnApollo.addEventListener("click", function () { show("apollo"); });
+    async function type(p, text, cps) {
+      var caret = document.createElement("span");
+      caret.className = "caret";
+      var node = document.createTextNode("");
+      p.appendChild(node); p.appendChild(caret);
+      for (var i = 0; i < text.length; i += 2) {
+        node.data = text.slice(0, i + 2);
+        await wait(1000 / cps * 2);
+      }
+      node.data = text;
+      caret.remove();
+    }
+    async function run() {
+      for (;;) {
+        reset();
+        await wait(900);
+        for (var i = 0; i < SCRIPT.length; i++) {
+          var step = SCRIPT[i];
+          var p = addTurn(i + 1, step.who);
+          if (step.who === "owl") {
+            owlStage.speaking = true;
+            var dots = document.createElement("span");
+            dots.className = "dots";
+            p.appendChild(dots);
+            await wait(1100);
+            dots.remove();
+            await type(p, step.text, 46);
+            owlStage.speaking = false;
+            await wait(1100);
+          } else {
+            await type(p, step.text, 38);
+            await wait(450);
+            applyMarks(step, i + 1, true);
+            await wait(1300);
+          }
+        }
+        tally();
+        await wait(6500);
+        turnsEl.style.transition = "opacity 400ms ease";
+        turnsEl.style.opacity = "0";
+        await wait(450);
+        turnsEl.style.opacity = "1";
+      }
+    }
+    run();
   })();
 
   /* ---------- FAQ disclosures (one open at a time) ---------- */
   (function () {
     var items = [].slice.call(document.querySelectorAll("[data-faq-item]"));
     var openIdx = null;
-
     items.forEach(function (item, i) {
-      var toggle = item.querySelector("[data-faq-toggle]");
-      var panel = item.querySelector("[data-faq-panel]");
-      var icon = item.querySelector("[data-faq-icon]");
-      toggle.addEventListener("click", function () {
+      item.querySelector("[data-faq-toggle]").addEventListener("click", function () {
         openIdx = openIdx === i ? null : i;
         items.forEach(function (it, j) {
-          var p = it.querySelector("[data-faq-panel]");
-          var ic = it.querySelector("[data-faq-icon]");
           var open = openIdx === j;
-          p.style.gridTemplateRows = open ? "1fr" : "0fr";
-          ic.style.transform = open ? "rotate(45deg)" : "rotate(0deg)";
+          it.classList.toggle("is-open", open);
+          it.querySelector("[data-faq-toggle]").setAttribute("aria-expanded", String(open));
         });
       });
     });
   })();
 
-  /* ---------- Owl mascot: scroll-driven flight through the page ---------- */
-  (function () {
-    var el = document.getElementById("hoot-owl");
-    if (!el) return;
-    var img = el.firstElementChild;
-
-    // per-frame render height relative to base H (normalizes drawing scale across frames)
-    var scale = {
-      stand: 1.0, wave: 0.97, sleep: 0.72, land: 0.9, hang: 0.95, fly: 0.72,
-      flap: 0.85, dance: 0.75, glide: 0.8, soar: 0.75, hover: 0.8,
-      peekl: 0.6, peek: 0.52, perch: 0.92, peekc: 0.5, wave2: 0.88
-    };
-    // only the frames the choreography uses; fetched the first time the owl
-    // can actually be seen (never on small screens, where it is hidden)
-    var used = ["peek", "peekl", "hang", "wave2", "stand", "wave", "flap", "perch", "sleep", "glide", "fly", "soar", "land"];
-    var imgs = {};
-    var loaded = 0;
-    var requested = false;
-    function preload() {
-      requested = true;
-      used.forEach(function (n) {
-        var im = new Image();
-        im.onload = function () { loaded++; };
-        im.src = "assets/owl2/" + n + ".png";
-        imgs[n] = im;
-      });
+  /* ---------- The owl in passing: it crosses a screen, over whatever is drawn there ---------- */
+  function Flyer(screen) {
+    var cv = document.createElement("canvas"), ctx = cv.getContext("2d"), tones = {}, shown = false, W = 0, H = 0;
+    cv.className = "flyer"; cv.setAttribute("aria-hidden", "true"); screen.appendChild(cv);
+    function fit() {
+      var w = Math.round(screen.clientWidth / PX), h = Math.round(screen.clientHeight / PX);
+      if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; }
     }
+    function sprite(name, size) {               /* tone map with a margin: -1 nothing, -2 the dark edge that lifts it off the picture */
+      var key = name + size, im = OWLS[name];
+      if (tones[key]) return tones[key];
+      if (!im || !im.ok) return null;
+      var h = Math.round(size * (POSE_SCALE[name] || 1)), w = Math.round(h * im.naturalWidth / im.naturalHeight), m = 5, off = document.createElement("canvas");
+      off.width = w + 2 * m; off.height = h + 2 * m;
+      var o = off.getContext("2d"); o.drawImage(im, m, m, w, h);
+      var a = o.getImageData(0, 0, off.width, off.height).data, sw = off.width, v = new Float32Array(sw * off.height), i, x, y;
+      /* what the outside cannot reach is body, even where the drawing is see-through. Gaps in the outline up to 4 cells
+         count as closed; the outside then takes back the 2 cells that closing them cost it. */
+      function around(i, r, hit) { for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) { var q = i + dy * sw + dx; if (q >= 0 && q < v.length && Math.abs(q % sw - i % sw) <= r && hit(q)) return true; } return false; }
+      var solid = function (q) { return a[q * 4 + 3] >= 60; }, wall = new Uint8Array(v.length), out = new Uint8Array(v.length), todo = [0], sea;
+      for (i = 0; i < v.length; i++) wall[i] = around(i, 2, solid) ? 1 : 0;
+      out[0] = 1;
+      while (todo.length) {
+        i = todo.pop(); x = i % sw;
+        [x > 0 && i - 1, x < sw - 1 && i + 1, i >= sw && i - sw, i + sw < v.length && i + sw].forEach(function (q) { if (q !== false && !out[q] && !wall[q]) { out[q] = 1; todo.push(q); } });
+      }
+      sea = out.slice();
+      for (i = 0; i < v.length; i++) if (!out[i] && !solid(i) && around(i, 2, function (q) { return sea[q]; })) out[i] = 1;
+      for (i = 0; i < v.length; i++) {
+        var al = a[i * 4 + 3] / 255, lum = (a[i * 4] * .299 + a[i * 4 + 1] * .587 + a[i * 4 + 2] * .114) / 255;
+        lum = lum * al + .88 * (1 - al);                                  /* over cream */
+        v[i] = out[i] || (al < .45 && lum < .6) ? -1 : lum < .5 ? 0 : 1 - .3 * Math.pow(Math.floor(i / sw) / off.height, 1.6);
+      }
+      for (i = 0; i < v.length; i++) if (v[i] === -1) {
+        near: for (y = -3; y <= 3; y++) for (x = -3; x <= 3; x++) { var q = i + y * sw + x; if (v[q] >= 0 && Math.abs(q % sw - i % sw) < 4) { v[i] = -2; break near; } }
+      }
+      return (tones[key] = { v: v, w: sw, h: off.height });
+    }
+    return {
+      size: function () { return Math.min(88, Math.max(58, Math.min(screen.clientWidth / 4.2, screen.clientHeight / 1.9) / PX)) * PX; },
+      hide: function () { if (shown) { shown = false; ctx.clearRect(0, 0, W, H); } },
+      show: function (px, py, pres, now) {      /* centre, in px of the screen */
+        if (pres <= 0) return this.hide();
+        fit(); ctx.clearRect(0, 0, W, H); shown = true;
+        var L = APP_LOOP, n = L.frames.length, ph = (now % L.ms) / L.ms * n, k = Math.floor(ph), mix = Math.min(1, (ph - k) / L.fade), size = Math.round(this.size() / PX);
+        var a = sprite(L.frames[k], size), b = sprite(L.frames[(k + n - 1) % n], size);
+        if (!a || !b) return;
+        var w = Math.max(a.w, b.w), h = Math.max(a.h, b.h), x0 = Math.round(px / PX - w / 2), y0 = Math.round(py / PX - h / 2);
+        var img = ctx.createImageData(w, h), d = img.data;
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+          var gx = x0 + x, gy = y0 + y, z = noiseAt(gx & 63, gy & 63);
+          if (z >= pres) continue;
+          var f = noiseAt((gx + 3) & 63, (gy + 5) & 63) < mix ? a : b, sx = x - ((w - f.w) >> 1), sy = y - ((h - f.h) >> 1);
+          if (sx < 0 || sy < 0 || sx >= f.w || sy >= f.h) continue;
+          var v = f.v[sy * f.w + sx];
+          if (v === -1) continue;
+          var c = v > (B[(gy & 7) * 8 + (gx & 7)] + .5) / 64 ? PHOS : INK, i = (y * w + x) * 4;
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+        }
+        ctx.putImageData(img, x0, y0);
+      }
+    };
+  }
 
-    var o = { rot: 0, frame: "", dir: 1, lastSc: null, pathD: 0 };
-    var prevT = performance.now();
+  /* ---------- The story plays itself: each beat holds, then the owl flies across and the next one is behind it ---------- */
+  var story = (function () {
+    var cv = document.getElementById("story-plate"), box = cv && cv.parentNode;
+    if (!box) return null;
+    var BEATS = [
+      { fig: "67%", from: 54, src: "RAND, 2026", hold: 3700 },
+      { fig: "+48%", src: "Bastani et al., 2025", hold: 2300 },
+      { fig: "\u221217%", src: "Bastani et al., 2025", hold: 3300 },
+      { fig: "dials", src: "", hold: Infinity }
+    ], CROSS = 1400, COUNT = 1000;
+    var lines = [].slice.call(box.querySelectorAll(".story-line")), src = box.querySelector(".story-src"), next = box.querySelector(".story-next");
+    var fly = Flyer(box), cur = -1, t0 = 0, since = 0;
+    function go(i) {
+      var p = cv.__plate, b = BEATS[i];
+      p.old = p.now; cur = i; t0 = performance.now();
+      p.now = b.from && !RM ? b.from + "%" : b.fig; p.edge = RM ? Infinity : -99; p.dirty = true;
+      lines.forEach(function (l, k) { l.classList.toggle("is-on", k === i); });
+      box.classList.toggle("is-dials", b.fig === "dials");
+      src.textContent = b.src; next.textContent = i === BEATS.length - 1 ? "Again" : "Next";
+    }
+    next.addEventListener("click", function () { go((cur + 1) % BEATS.length); });
+    return {
+      tick: function (now, free) {              /* free: how much of the owl no other screen has, 0 to 1 */
+        var p = cv.__plate, r = box.getBoundingClientRect(), seen = (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / Math.min(r.height, innerHeight);
+        if (seen <= 0) { if (cur >= 0) { cur = -1; p.now = p.old = null; p.dirty = true; fly.hide(); box.classList.remove("is-dials"); lines.forEach(function (l) { l.classList.remove("is-on"); }); src.textContent = ""; } return; }
+        if (cur < 0) {
+          if (seen <= .6) { since = 0; return; }
+          since = since || now;
+          if (RM || free >= 1 || now - since > 900) { since = 0; go(0); }
+          return;
+        }
+        if (RM) return;
+        var u = (now - t0) / CROSS, b = BEATS[cur], half = fly.size() * .9;
+        if (u < 1) {
+          var x = -half + u * (r.width + 2 * half);
+          fly.show(x, cv.offsetTop + cv.clientHeight * (.4 - .1 * Math.sin(u * Math.PI)), free, now);
+          p.edge = x / PX;
+        } else {
+          fly.hide(); p.edge = Infinity;
+          if (b.from) p.now = Math.round(b.from + (parseInt(b.fig, 10) - b.from) * ease((now - t0 - CROSS) / COUNT)) + "%";
+          if (now - t0 - CROSS > b.hold) go(cur + 1);
+        }
+      }
+    };
+  })();
 
-    function rect(s) {
-      var n = document.querySelector(s);
-      return n ? n.getBoundingClientRect() : null;
+  /* ---------- One owl ----------
+     The owl is in one screen at a time. It rests in four: the hero, the crowd (it is what
+     the crowd folds into), the replay and the request form. Scrolling scrubs it along: it
+     flies out through the bottom edge of one screen, dissolving grain by grain, and in
+     through the top edge of the next. On the way it crosses the screens in between, and
+     the picture changes behind it. Nothing is drawn on the paper. While it flies it plays
+     the app's responding loop. */
+  (function () {
+    var hero = document.querySelector('.hero canvas[data-plate="owl"]');
+    var crowd = document.getElementById("voices-plate");
+    var stage = document.getElementById("dither-owl");
+    var acc = document.getElementById("access-owl");
+    var accScope = acc && acc.closest("[data-form-scope]");
+    var all = [hero, crowd, stage, acc].filter(Boolean);   /* in page order */
+    /* the screens it crosses: which plates change behind it, and how high up the window the crossing starts and ends */
+    var passes = [].slice.call(document.querySelectorAll("#same [data-fly], #pilot [data-fly]")).map(function (el) {
+      return { el: el, fly: Flyer(el), plates: [].slice.call(el.querySelectorAll("[data-plate]")), tag: el.querySelector("[data-mix-tag]") };
+    });
+    function pass(q, prog, now) {
+      var r = q.el.getBoundingClientRect(), half = q.fly.size() * .9, rows = [];
+      q.plates.forEach(function (c) {           /* plates stacked on a phone are crossed one after the other */
+        var b = c.getBoundingClientRect(), row = rows[rows.length - 1];
+        if (!row || Math.abs(row.top - b.top) > 4) rows.push(row = { top: b.top, bot: b.bottom, list: [] });
+        row.list.push({ p: c.__plate, left: b.left });
+      });
+      var at = Math.min(rows.length - 1, Math.floor(prog * rows.length)), u = prog * rows.length - at, X = -half + u * (r.width + 2 * half);
+      rows.forEach(function (row, k) {
+        row.list.forEach(function (o) {
+          var s = k < at || prog >= 1 ? 1e6 : k > at ? -1e6 : (X + r.left - o.left) / PX;
+          if (o.p && s !== o.p.sweep) { o.p.sweep = s; o.p.dirty = true; }
+        });
+      });
+      if (q.tag) q.tag.textContent = prog > .5 ? "With Hoot" : "Today";
+      if (prog > 0 && prog < 1) q.fly.show(X, (rows[at].top + rows[at].bot) / 2 - r.top - (rows[at].bot - rows[at].top) * .12 * Math.sin(u * Math.PI), 1, now); else q.fly.hide();
+    }
+    var mem = new Map();                      /* per screen: what it showed last tick */
+    all.forEach(function (c) { mem.set(c, { pose: "", landUntil: 0, was: false }); });
+    var sm = { y: scrollY, v: 0 }, prevT = performance.now(), lastPush = 0;
+
+    function plate(c) { return c && c.__plate; }
+    function mid(c) { var r = c.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }
+    function sstep(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
+
+    /* what a screen shows when the owl is at rest in it */
+    function restPose(c) {
+      if (c === hero || c === crowd) return "fly";
+      if (c === stage) { var p = plate(stage); return p && p.speaking ? "fly" : "stand"; }
+      if (c === acc) return accScope && accScope.classList.contains("is-sent") ? "stand" : "fly";
+      return "stand";
     }
 
     function tick(now) {
       requestAnimationFrame(tick);
+      var dt = Math.min(.05, (now - prevT) / 1000); prevT = now;
+      if (document.hidden) return;
+      /* scroll, smoothed by a critically damped spring so flicks glide */
+      var w = 9, ay = w * w * (scrollY - sm.y) - 2 * w * sm.v;
+      sm.v += ay * dt; sm.y += sm.v * dt;
+      if (RM || Math.abs(scrollY - sm.y) > innerHeight * 3) { sm.y = scrollY; sm.v = 0; }
+      if (now - lastPush < 33) return;          /* owl animation at ~30fps */
+      lastPush = now;
 
-      var dt = Math.min(0.05, (now - prevT) / 1000);
-      prevT = now;
-      var vw = window.innerWidth, vh = window.innerHeight;
-      if (vw <= 820) return;            // hidden by CSS at this width: do no work
-      if (!requested) preload();
-      var H = Math.max(46, Math.min(88, vw * 0.08));
-      var pace = 1;
-      var reduced = reducedMotion();
-
-      // choreography: each scene anchors the owl's FEET (or head-top for hanging)
-      // to a piece of page structure, per the reference shots
-      var scenes = [
-        // home
-        { anchor: ".hero-cta a", frame: "peek", mode: "feet", lift: -14, pt: function (r, d) { return { x: r.left + r.width * 0.6, y: r.top + 12 }; } },
-        { anchor: "#problem .pull", frame: "peekl", mode: "feet", lift: 0, arrive: 0.5, pt: function (r, d) { return { x: r.left - d.w * 0.5 + 1, y: r.bottom }; } },
-        { anchor: "#gap", frame: "hang", mode: "top", lift: 44, pt: function (r, d) { return { x: r.right - 140, y: r.top - 3 }; } },
-        { anchor: "#adds", frame: "sleep", flip: true, mode: "feet", size: 0.85, lift: 8, pt: function (r, d) { return { x: r.right - 60, y: r.top + 1 }; } },
-        // how it works
-        { anchor: "#functions h1", frame: "wave2", mode: "feet", size: 0.68, pt: function (r, d) { return { x: r.left + d.w * 0.5 + 4, y: r.top - 8 }; } },
-        { anchor: "#trust", frame: "stand", mode: "feet", size: 0.8, lift: 6, pt: function (r, d) { return { x: r.right - 114, y: r.top + 1 }; } },
-        { anchor: "#science svg", frame: "wave", mode: "feet", size: 0.6, lift: 90, pt: function (r, d) { return { x: r.left + r.width * 0.93, y: r.top + r.height * 0.853 }; } },
-        // research
-        { anchor: "#platform .row", frame: "flap", mode: "feet", size: 0.8, pt: function (r, d) { return { x: r.right - 90, y: r.top + 1 }; } },
-        { anchor: "#pilot", frame: "perch", mode: "feet", size: 0.8, pt: function (r, d) { return { x: r.right - 94, y: r.top + 1 }; } },
-        { anchor: "#faq", frame: "sleep", mode: "feet", pt: function (r, d) { return { x: r.right - 78, y: r.top + 1 }; } },
-        // request access
-        { anchor: '#access-form button[type="submit"]', frame: "peek", mode: "feet", lift: 8, pt: function (r, d) { return { x: r.left + r.width / 2, y: r.top + 12 }; } }
-      ];
-      // only the scenes on the page being shown; a missing or hidden anchor is
-      // skipped, not fatal
-      scenes = scenes.filter(function (s) { s.r = rect(s.anchor); return !!s.r && (s.r.width > 0 || s.r.height > 0); });
-      if (!scenes.length) { el.style.opacity = "0"; return; }
-
-      var dims = function (f, mul) {
-        var nat = imgs[f];
-        var h = H * (scale[f] || 1) * (mul || 1);
-        var w = nat && nat.naturalHeight ? h * nat.naturalWidth / nat.naturalHeight : h;
-        return { w: w, h: h };
-      };
-
-      var sc = window.scrollY;
-      // --- perch centers in DOCUMENT coordinates (owl rides with content) ---
-      var pts = [];
-      for (var i = 0; i < scenes.length; i++) {
-        var s = scenes[i];
-        var r = s.r;
-        var pd = dims(s.frame, s.size);
-        var p = s.pt(r, pd);
-        var cy = (s.mode === "top" ? p.y + pd.h / 2 : p.y - pd.h / 2) + sc;
-        pts.push({ x: p.x, y: cy });
+      var want = new Map();                     /* screen -> { pose, dx, dy, pres, transit } */
+      all.forEach(function (c) { want.set(c, { pose: restPose(c), dx: 0, dy: 0, pres: 0 }); });
+      var vh = innerHeight, y = sm.y, max = document.documentElement.scrollHeight - vh;
+      var stops = all.filter(function (c) { return c.offsetHeight > 0; });
+      /* where on the window a screen's middle is when the owl has settled in it: early for the crowd, which hides it */
+      function lands(c) { return c === crowd ? .95 : c === acc ? .68 : .6; }
+      if (!stops.length) return;
+      var from = stops[0], to = null, a = 0, b = 0;
+      for (var i = 0; i + 1 < stops.length; i++) {
+        a = Math.max(60, mid(stops[i]) - vh * .3);
+        b = Math.max(a + 160, Math.min(max - 40, mid(stops[i + 1]) - vh * lands(stops[i + 1])));
+        if (y < a) break;
+        from = stops[i]; to = stops[i + 1];
+        if (y < b) break;
+        from = to; to = null;
       }
-
-      // corridor route between two perches: out to the margin, along it, back in
-      var half = H * 0.6;
-      var mr = rect("header nav");
-      var corrL = Math.max(half + 6, (mr ? mr.left : 0) - 44);
-      var corrR = Math.min(vw - half - 6, (mr ? mr.right : vw) + 44);
-      var route = function (a, b, liftA, liftB) {
-        // exit to the NEAREST margin (short exit keeps the owl on screen);
-        // the long horizontal run happens at the destination's height
-        var corrX = Math.abs(a.x - corrL) <= Math.abs(a.x - corrR) ? corrL : corrR;
-        var raw = [a, { x: a.x, y: a.y - liftA }, { x: corrX, y: a.y - liftA }, { x: corrX, y: b.y - liftB }, { x: b.x, y: b.y - liftB }, b];
-        raw = raw.filter(function (q, i2) { return i2 === 0 || Math.abs(q.x - raw[i2 - 1].x) > 2 || Math.abs(q.y - raw[i2 - 1].y) > 2; });
-        var path = [raw[0]];
-        for (var i2 = 1; i2 < raw.length - 1; i2++) {
-          var P = raw[i2], A = raw[i2 - 1], B = raw[i2 + 1];
-          var la = Math.hypot(A.x - P.x, A.y - P.y) || 1, lb = Math.hypot(B.x - P.x, B.y - P.y) || 1;
-          var ra = Math.min(36, la / 2), rb = Math.min(36, lb / 2);
-          path.push({ x: P.x + ((A.x - P.x) / la) * ra, y: P.y + ((A.y - P.y) / la) * ra });
-          path.push({ x: P.x + ((B.x - P.x) / lb) * rb, y: P.y + ((B.y - P.y) / lb) * rb });
-        }
-        path.push(raw[raw.length - 1]);
-        var len = 0;
-        var seg = [0];
-        for (var i3 = 1; i3 < path.length; i3++) { len += Math.hypot(path[i3].x - path[i3 - 1].x, path[i3].y - path[i3 - 1].y); seg.push(len); }
-        return { path: path, seg: seg, len: len };
-      };
-
-      var lifts = scenes.map(function (s) { return s.lift == null ? 56 : s.lift; });
-      var legs = [];
-      for (var li = 0; li < pts.length - 1; li++) legs.push(route(pts[li], pts[li + 1], lifts[li], lifts[li + 1]));
-
-      // CONSTANT SPEED: every leg flies R path-px per scroll-px. The owl departs
-      // early enough to arrive on time (arriving early is fine — it perches and
-      // waits), and never dwells so long that it rides off the top of the screen.
-      var R = Math.max(3.4, 4.2 * pace);
-      var maxSc = Math.max(1, document.documentElement.scrollHeight - vh);
-      var T = [pts[0].y - vh * 0.62];
-      var D = [];
-      for (var ti = 0; ti < pts.length - 1; ti++) {
-        var ideal = pts[ti + 1].y - vh * 0.62;
-        var G0 = legs[ti].len / R;
-        var d0 = Math.max(T[ti] + 140, Math.min(ideal - G0, T[ti] + 300));
-        if (ti === 0) d0 = Math.max(d0, 40);   // every page opens with the owl perched, not mid-flight
-        D.push(d0);
-        T.push(Math.min(d0 + G0, maxSc - 12));
-      }
-
-      var idx = 0;
-      for (var xi = 0; xi < T.length; xi++) if (sc >= T[xi]) idx = xi;
-
-      // scroll direction (for facing when scrubbing backwards)
-      var dsc = sc - (o.lastSc == null ? sc : o.lastSc);
-      o.lastSc = sc;
-      if (Math.abs(dsc) > 0.5) o.dir = dsc >= 0 ? 1 : -1;
-      var dir = o.dir || 1;
-
-      // position = pure function of scroll
-      var px = pts[idx].x, py = pts[idx].y, tanX = 0, tanY = 0, tt = -1;
-      if (idx < scenes.length - 1) {
-        var leg = legs[idx];
-        var start = D[idx];
-        var G = Math.max(1, T[idx + 1] - start);
-        if (sc > start) {
-          tt = Math.min(1, (sc - start) / G);
-          var d = tt * leg.len;
-          o.pathD = d;
-          var i2b = 1;
-          while (i2b < leg.seg.length - 1 && leg.seg[i2b] < d) i2b++;
-          var A2 = leg.path[i2b - 1], B2 = leg.path[i2b];
-          var sl = leg.seg[i2b] - leg.seg[i2b - 1] || 1;
-          var f = (d - leg.seg[i2b - 1]) / sl;
-          px = A2.x + (B2.x - A2.x) * f;
-          py = A2.y + (B2.y - A2.y) * f;
-          tanX = ((B2.x - A2.x) / sl) * dir;
-          tanY = ((B2.y - A2.y) / sl) * dir;
+      if (!to) want.get(from).pres = 1;
+      else if (RM) want.get(y < (a + b) / 2 ? from : to).pres = 1;
+      else {
+        var span = Math.min((b - a) / 2, vh * .5), e = (y - a) / span, r = (b - y) / span;
+        if (e < 1) {
+          var pf = plate(from), f = want.get(from);
+          f.pose = "fly"; f.transit = true;
+          f.dy = e * e * pf.H * .72; f.dx = Math.sin(e * Math.PI) * pf.W * .06;
+          f.pres = 1 - sstep(.3, 1, e);
+        } else if (r < 1) {
+          var pt = plate(to), g = want.get(to);
+          g.pose = "fly"; g.transit = true;
+          g.dy = -r * r * pt.H * .72; g.dx = -Math.sin(r * Math.PI) * pt.W * .06;
+          g.pres = sstep(0, .7, 1 - r);
         }
       }
 
-      if (reduced) { idx = 0; px = pts[0].x; py = pts[0].y; tt = -1; o.rot = 0; }
-      var traveling = tt > 0.001 && tt < 0.999;
-      var frame, flip = false, targetRot = 0, bob = 0, breathe = 1;
-      if (traveling && !reduced) {
-        var nearEnd = dir >= 0 ? tt > 0.9 : tt < 0.1;
-        if (nearEnd) {
-          frame = "land";
-        } else {
-          // stop-motion flap driven by DISTANCE flown, not time — the owl
-          // freezes on a static frame the instant scrolling stops
-          var cyc = ["glide", "fly", "soar", "flap"];
-          frame = cyc[Math.floor(o.pathD / 42) % 4];
-        }
-        flip = tanX < -0.12;
-        var ang = Math.atan2(tanY, Math.abs(tanX) + 0.001) * 57.3;
-        targetRot = Math.max(-18, Math.min(18, ang * 0.28)) * (flip ? -1 : 1);
-      } else {
-        frame = scenes[idx].frame;
-        flip = !!scenes[idx].flip;
+      /* the crossings, one after another, in what is left of the scroll between two resting places */
+      var held = 0; want.forEach(function (wv) { held = Math.max(held, wv.pres); });
+      if (story) story.tick(now, 1 - held);
+      if (!RM) {
+        var end = -1e9;
+        passes.forEach(function (q) {
+          var m = mid(q.el), lo = Math.max(end, m - vh * .82), hi = Math.max(lo + 160, m - vh * .42);
+          if (lo > max - 160) { lo = max - 160; hi = max; }
+          end = hi;
+          pass(q, clamp((y - lo) / (hi - lo)), now);
+        });
       }
 
-      o.rot += (targetRot - o.rot) * Math.min(1, dt * 8);
-      var perched = !traveling;
-      var mul = 1;
-      if (perched) mul = scenes[idx].size;
-      else if (frame === "land") { var ds = scenes[dir >= 0 ? idx + 1 : idx]; mul = ds.arrive || ds.size || 1; }
-      var fd = dims(frame, mul);
-      var sx = Math.max(fd.w / 2, Math.min(vw - fd.w / 2, px));
-      var sy = py - sc;
-      var ready = loaded >= used.length;
-      el.style.width = fd.w + "px";
-      el.style.height = fd.h + "px";
-      el.style.opacity = ready ? "1" : "0";
-      el.style.transform = "translate3d(" + (sx - fd.w / 2) + "px," + (sy - fd.h / 2 + bob) + "px,0) rotate(" + o.rot.toFixed(2) + "deg) scale(" + breathe.toFixed(4) + ")";
-      if (img) {
-        img.style.transform = flip ? "scaleX(-1)" : "none";
-        if (frame !== o.frame && imgs[frame]) {
-          o.frame = frame;
-          img.src = imgs[frame].src;
-        }
-      }
+      want.forEach(function (wv, c) {
+        var p = plate(c);
+        if (!p || !p.W) return;
+        var m = mem.get(c);
+        var pose = wv.pose;
+        /* landing: one 320ms "land" frame between flight and a still pose */
+        if (!RM && !wv.transit && pose !== "fly" && wv.pres > 0 && (m.pose === "fly" || !m.was)) m.landUntil = now + 320;
+        if (!RM && !wv.transit && pose !== "fly" && now < m.landUntil) pose = "land";
+        if (RM && pose === "fly") pose = "stand";
+        /* at rest the owl flies the loop slowly; at the app's pace when it travels or replies */
+        var replying = c === stage && plate(stage) && plate(stage).speaking;
+        var loop = (wv.transit || replying) ? APP_LOOP : HOVER_LOOP;
+        var bob = (!RM && pose === "fly" && !wv.transit) ? Math.sin(now / 1600) * p.H * .01 : 0;
+        var o = p.o || (p.o = {});
+        var changed = o.pose !== pose || Math.abs((o.pres || 0) - wv.pres) > .001 || Math.abs((o.dy || 0) - (wv.dy + bob)) > .2 || Math.abs((o.dx || 0) - wv.dx) > .2;
+        o.pose = pose; o.pres = wv.pres; o.dx = wv.dx; o.dy = wv.dy + bob; o.clock = now; o.loop = loop;
+        if ((changed || (pose === "fly" && wv.pres > 0)) && p.vis) p.dirty = true;
+        m.pose = wv.pres > 0 ? (wv.transit ? "fly" : pose) : m.pose;
+        m.was = wv.pres > 0;
+      });
     }
-
     requestAnimationFrame(tick);
   })();
 })();
